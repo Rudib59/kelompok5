@@ -7,7 +7,7 @@
     <div class="mt-4 overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-sm">
         <div class="bg-teal-700 p-6 text-white">
             <p class="text-sm font-semibold text-teal-100">{{ __('Bukti donasi') }}</p>
-            <p class="mt-1 text-3xl font-extrabold">Rp {{ number_format($donasi->nominal, 0, ',', '.') }}</p>
+            <p class="mt-1 text-3xl font-extrabold">{{ \App\Support\Rupiah::format($donasi->nominal) }}</p>
             <p class="mt-1 text-sm text-teal-100">{{ __('Donasi') }} #{{ str_pad($donasi->id, 5, '0', STR_PAD_LEFT) }}</p>
         </div>
         <dl class="divide-y divide-slate-100 px-6">

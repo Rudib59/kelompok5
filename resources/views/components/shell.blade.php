@@ -16,33 +16,25 @@
                         radial-gradient(600px 320px at 0% 110%, rgba(45,212,191,.28) 0%, transparent 60%),
                         linear-gradient(150deg, #042f2e 0%, #0f5d57 60%, #0f766e 100%);
         }
-
-        /* Sidebar: transisi halaman tidak ikut bergeser, item aktif "menyatu" dengan konten */
-        .gk-sidebar { view-transition-name: gk-sidebar; scrollbar-width: none; }
-        .gk-sidebar::-webkit-scrollbar { display: none; }
-        .gk-topbar { view-transition-name: gk-topbar; }
-        .gk-side-active { background: #fbf7f0; color: #115e59; }
-        .gk-side-active::before, .gk-side-active::after { content: ''; position: absolute; right: 0; width: 1.25rem; height: 1.25rem; pointer-events: none; }
-        .gk-side-active::before { top: -1.25rem; border-bottom-right-radius: 1.25rem; box-shadow: .5rem .5rem 0 .5rem #fbf7f0; }
-        .gk-side-active::after { bottom: -1.25rem; border-top-right-radius: 1.25rem; box-shadow: .5rem -.5rem 0 .5rem #fbf7f0; }
     </style>
 </head>
 <body class="flex min-h-screen flex-col bg-[#fbf7f0] text-stone-800 antialiased">
 
 @php
-    // [label, rute, izin, pola rute aktif, ikon]
+    // [label, rute, izin, pola rute aktif]  (teks saja; label diterjemahkan lewat lang/*.json)
     $menu = [
-        ['Kampanye', 'kampanye.index', 'lihat-daftar-kampanye', 'kampanye.*', 'megaphone'],
-        ['Dashboard', 'admin.dashboard', 'akses-dashboard-admin', 'admin.dashboard', 'grid'],
-        ['Dashboard', 'petugas.dashboard', 'akses-dashboard-petugas', 'petugas.dashboard', 'grid'],
-        ['Dashboard Penggalang', 'penggalang.dashboard', 'akses-dashboard-penggalang-dana', 'penggalang.dashboard', 'grid'],
-        ['Kelola Kampanye', 'admin.kampanye.index', 'kelola-kampanye', 'admin.kampanye.*', 'clipboard'],
-        ['Kampanye Saya', 'penggalang.kampanye.index', 'kelola-kampanye-sendiri', 'penggalang.kampanye.*', 'flag'],
-        ['Donasi', 'donasi.index', 'kelola-donasi', 'donasi.index', 'wallet'],
-        ['Laporan', 'laporan.index', 'lihat-laporan', 'laporan.*', 'chart'],
-        ['Pengguna', 'admin.pengguna.index', 'kelola-pengguna', 'admin.pengguna.*', 'users'],
-        ['Pengajuan Penggalang Dana', 'admin.pengajuan-penggalang-dana.index', 'kelola-pengajuan-penggalang-dana', 'admin.pengajuan-penggalang-dana.*', 'clipcheck'],
-        ['Ajukan Jadi Penggalang', 'pengajuan-penggalang-dana.create', 'mengajukan-permohonan-penggalang-dana', 'pengajuan-penggalang-dana.*', 'plus'],
+        ['Kampanye', 'kampanye.index', 'lihat-daftar-kampanye', 'kampanye.*'],
+        ['Dashboard', 'admin.dashboard', 'akses-dashboard-admin', 'admin.dashboard'],
+        ['Dashboard', 'petugas.dashboard', 'akses-dashboard-petugas', 'petugas.dashboard'],
+        ['Dashboard Penggalang', 'penggalang.dashboard', 'akses-dashboard-penggalang-dana', 'penggalang.dashboard'],
+        ['Kelola Kampanye', 'admin.kampanye.index', 'kelola-kampanye', 'admin.kampanye.*'],
+        ['Kampanye Saya', 'penggalang.kampanye.index', 'kelola-kampanye-sendiri', 'penggalang.kampanye.*'],
+        ['Donasi', 'donasi.index', 'kelola-donasi', 'donasi.index'],
+        ['Riwayat Donasi', 'donasi.riwayat', 'lihat-riwayat-donasi-sendiri', 'donasi.riwayat'],
+        ['Laporan', 'laporan.index', 'lihat-laporan', 'laporan.*'],
+        ['Pengguna', 'admin.pengguna.index', 'kelola-pengguna', 'admin.pengguna.*'],
+        ['Pengajuan Penggalang Dana', 'admin.pengajuan-penggalang-dana.index', 'kelola-pengajuan-penggalang-dana', 'admin.pengajuan-penggalang-dana.*'],
+        ['Ajukan Jadi Penggalang', 'pengajuan-penggalang-dana.create', 'mengajukan-permohonan-penggalang-dana', 'pengajuan-penggalang-dana.*'],
     ];
 @endphp
 
@@ -51,142 +43,116 @@
     $u = auth()->user();
     $itemMenu = collect($menu)->filter(fn ($m) => $u->can($m[2]) && ($m[1] !== 'pengajuan-penggalang-dana.create' || ! $u->hasRole('penggalang_dana')));
 @endphp
-<div class="flex min-h-screen w-full" x-data="{ drawer: false }" x-on:keydown.escape.window="drawer = false">
 
-    {{-- Latar gelap saat menu seluler terbuka --}}
-    <div x-show="drawer" x-cloak x-transition.opacity x-on:click="drawer = false" class="fixed inset-0 z-40 bg-stone-900/50 lg:hidden"></div>
+{{-- NAVBAR (pengguna masuk): semua menu ada di sini; kotak putih akun hanya berisi "Profil" --}}
+<header class="gk-header sticky top-0 z-40 border-b border-teal-900/10 backdrop-blur" x-data="{ drawer: false }" x-on:keydown.escape.window="drawer = false">
+    <div class="mx-auto flex h-16 max-w-6xl items-center gap-3 px-4 sm:px-6">
+        <button type="button" x-on:click="drawer = !drawer" class="grid h-10 w-10 shrink-0 place-items-center rounded-lg text-stone-700 hover:bg-teal-50 lg:hidden"
+                :aria-expanded="drawer.toString()" aria-controls="gk-drawer" aria-label="{{ __('Menu utama') }}">
+            <x-icon name="menu" class="h-6 w-6" />
+        </button>
 
-    {{-- SIDEBAR: rel ikon (kiri) + panel label (kanan) --}}
-    <aside class="gk-sidebar fixed inset-y-0 left-0 z-50 flex overflow-y-auto transition-transform duration-300 lg:sticky lg:top-0 lg:z-30 lg:h-screen lg:translate-x-0"
-           :class="drawer ? '' : '-translate-x-full'" aria-label="{{ __('Menu utama') }}">
+        <a href="{{ route('beranda') }}" class="gk-serif flex shrink-0 items-center gap-2 text-xl tracking-tight text-teal-800">
+            <span class="grid h-9 w-9 place-items-center rounded-xl gk-btn-gold">
+                <svg class="h-5 w-5" viewBox="0 0 24 24" fill="currentColor"><path d="M12 21s-7.5-4.6-9.6-9.2C.9 8.4 2.6 5 6 5c2 0 3.3 1 4 2.2C10.700 6 12 5 14 5c3.400 0 5.100 3.400 3.600 6.800C19.500 16.400 12 21 12 21z"/></svg>
+            </span>
+            <span class="hidden sm:inline">GalangKita</span>
+        </a>
 
-        {{-- Rel ikon --}}
-        <div class="flex min-h-full w-[72px] shrink-0 flex-col items-center bg-teal-600 pt-[112px]">
-            <nav class="flex flex-col items-center gap-1 pb-6">
-                @foreach ($itemMenu as [$label, $rute, $izin, $pola, $ikon])
-                    @php $aktif = request()->routeIs($pola); @endphp
-                    <a href="{{ route($rute) }}" title="{{ __($label) }}" aria-label="{{ __($label) }}" @if($aktif) aria-current="page" @endif
-                       class="relative grid h-11 w-11 place-items-center rounded-xl transition {{ $aktif ? 'bg-white/20 text-white before:absolute before:-left-[14px] before:top-2 before:h-7 before:w-1 before:rounded-r-full before:bg-[#fbf7f0]' : 'text-teal-50/75 hover:bg-white/15 hover:text-white' }}">
-                        <x-icon :name="$ikon" class="h-5 w-5" />
-                    </a>
-                @endforeach
-            </nav>
-            <div class="mt-auto flex h-[76px] items-center justify-center">
-                <button type="submit" form="gk-logout" title="{{ __('Keluar') }}" aria-label="{{ __('Keluar') }}"
-                        class="grid h-11 w-11 place-items-center rounded-xl text-teal-50/75 hover:bg-white/15 hover:text-white">
-                    <x-icon name="logout" class="h-5 w-5" />
+        @can('lihat-daftar-kampanye')
+            <form action="{{ route('kampanye.index') }}" method="GET" role="search" class="relative ml-2 hidden min-w-0 max-w-xs flex-1 md:block">
+                <x-icon name="search" class="pointer-events-none absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-stone-400" />
+                <input type="search" name="q" value="{{ request('q') }}" placeholder="{{ __('Cari kampanye...') }}" aria-label="{{ __('Cari kampanye...') }}"
+                       class="w-full rounded-full border border-stone-200 bg-white py-2 pl-10 pr-4 text-sm shadow-sm placeholder:text-stone-400 focus:border-teal-500 focus:outline-none focus:ring-2 focus:ring-teal-200">
+            </form>
+        @endcan
+
+        <div class="ml-auto flex shrink-0 items-center gap-2">
+            <x-lang-switch />
+
+            <form id="gk-logout" method="POST" action="{{ route('logout') }}" class="hidden lg:block">
+                @csrf
+                <button type="submit" class="gk-nav-link">{{ __('Keluar') }}</button>
+            </form>
+
+            {{-- Kotak putih akun: hanya "Profil" --}}
+            <div class="relative" x-data="{ open: false }" x-on:click.outside="open = false" x-on:keydown.escape.window="open = false">
+                <button type="button" x-on:click="open = !open" :aria-expanded="open.toString()" aria-haspopup="menu" aria-label="{{ __('ui.menu_akun') }}"
+                        class="flex items-center gap-2 rounded-full py-1 pl-1 pr-2 hover:bg-teal-50">
+                    <x-avatar :user="$u" />
+                    <span class="hidden max-w-[8rem] truncate text-sm font-semibold xl:block">{{ $u->name }}</span>
+                    <svg class="h-4 w-4 text-stone-500 transition-transform duration-200" :class="open ? 'rotate-180' : ''" viewBox="0 0 20 20" fill="currentColor"><path d="M5.2 7.5 10 12.300l4.800-4.800 1.200 1.200-6 6-6-6z"/></svg>
                 </button>
-            </div>
-        </div>
-
-        {{-- Panel label --}}
-        <div class="flex min-h-full w-60 shrink-0 flex-col bg-teal-800 text-teal-50">
-            <div class="flex h-[72px] items-center gap-2 rounded-br-[2rem] bg-teal-700 pl-5 pr-3">
-                <a href="{{ route('beranda') }}" class="flex flex-1 items-center gap-2 text-lg font-extrabold tracking-tight text-white">
-                    <span class="grid h-9 w-9 place-items-center rounded-xl gk-btn-gold">
-                        <svg class="h-5 w-5" viewBox="0 0 24 24" fill="currentColor"><path d="M12 21s-7.5-4.6-9.6-9.2C.9 8.4 2.6 5 6 5c2 0 3.3 1 4 2.2C10.700 6 12 5 14 5c3.400 0 5.100 3.400 3.600 6.800C19.500 16.400 12 21 12 21z"/></svg>
-                    </span>
-                    GalangKita
-                </a>
-                <button type="button" x-on:click="drawer = false" class="grid h-9 w-9 place-items-center rounded-lg text-teal-100 hover:bg-white/10 lg:hidden" aria-label="{{ __('Tutup menu') }}">
-                    <x-icon name="x" class="h-5 w-5" />
-                </button>
-            </div>
-
-            <nav class="mt-4 flex flex-col gap-1 py-6 pl-4">
-                @foreach ($itemMenu as [$label, $rute, $izin, $pola, $ikon])
-                    @php $aktif = request()->routeIs($pola); @endphp
-                    <a href="{{ route($rute) }}" @if($aktif) aria-current="page" @endif
-                       class="relative flex h-11 items-center rounded-l-2xl pl-4 pr-3 text-sm font-semibold transition {{ $aktif ? 'gk-side-active' : 'text-teal-100/90 hover:bg-white/10 hover:text-white' }}">
-                        <span class="truncate">{{ __($label) }}</span>
-                    </a>
-                @endforeach
-            </nav>
-
-            <div class="mt-auto flex h-[76px] items-center rounded-tr-[2rem] bg-teal-700/60 px-4">
-                <form id="gk-logout" method="POST" action="{{ route('logout') }}" class="w-full">
-                    @csrf
-                    <button type="submit" class="flex h-11 w-full items-center gap-3 rounded-xl px-3 text-sm font-semibold text-teal-50 hover:bg-white/10">
-                        <x-icon name="logout" class="h-5 w-5" />
-                        {{ __('Keluar') }}
-                    </button>
-                </form>
-            </div>
-        </div>
-    </aside>
-
-    <div class="flex min-w-0 flex-1 flex-col">
-
-        {{-- TOP BAR: cari, bahasa, akun --}}
-        <header class="gk-topbar sticky top-0 z-20 flex h-16 items-center gap-3 border-b border-teal-900/5 bg-[#fbf7f0]/90 px-4 backdrop-blur sm:px-6">
-            <button type="button" x-on:click="drawer = true" class="grid h-10 w-10 shrink-0 place-items-center rounded-lg text-stone-700 hover:bg-white lg:hidden" aria-label="{{ __('Menu utama') }}">
-                <x-icon name="menu" class="h-6 w-6" />
-            </button>
-
-            @can('lihat-daftar-kampanye')
-                <form action="{{ route('kampanye.index') }}" method="GET" role="search" class="relative min-w-0 max-w-sm flex-1">
-                    <x-icon name="search" class="pointer-events-none absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-stone-400" />
-                    <input type="search" name="q" value="{{ request('q') }}" placeholder="{{ __('Cari kampanye...') }}"
-                           class="w-full rounded-full border border-stone-200 bg-white py-2 pl-10 pr-4 text-sm shadow-sm placeholder:text-stone-400 focus:border-teal-500 focus:outline-none focus:ring-2 focus:ring-teal-200">
-                </form>
-            @endcan
-
-            <div class="ml-auto flex items-center gap-2">
-                <x-lang-switch />
-                <div class="relative" x-data="{ open: false }" x-on:click.outside="open = false" x-on:keydown.escape.window="open = false">
-                    <button type="button" x-on:click="open = !open" class="flex items-center gap-2 rounded-full py-1 pl-1 pr-2 hover:bg-white">
-                        <x-avatar :user="$u" />
-                        <span class="hidden max-w-[9rem] truncate text-sm font-semibold sm:block">{{ $u->name }}</span>
-                        <svg class="h-4 w-4 text-stone-500" viewBox="0 0 20 20" fill="currentColor"><path d="M5.2 7.5 10 12.300l4.800-4.800 1.200 1.200-6 6-6-6z"/></svg>
-                    </button>
-                    <div x-show="open" x-cloak x-transition class="absolute right-0 mt-2 w-60 overflow-hidden rounded-xl border border-slate-200 bg-white shadow-lg">
-                        <div class="border-b border-slate-100 px-4 py-3">
-                            <p class="truncate text-sm font-bold">{{ $u->name }}</p>
-                            <p class="truncate text-xs text-slate-500">{{ $u->email }}</p>
-                            <span class="mt-2 inline-block rounded-full bg-teal-50 px-2 py-0.5 text-xs font-bold capitalize text-teal-700">{{ __($u->getRoleNames()->first() ?? 'tanpa role') }}</span>
-                        </div>
-                        @can('lihat-riwayat-donasi-sendiri')
-                            <a href="{{ route('donasi.riwayat') }}" class="block px-4 py-2.5 text-sm hover:bg-slate-50">{{ __('Riwayat donasi saya') }}</a>
-                        @endcan
-                        <a href="{{ route('profile.edit') }}" class="block px-4 py-2.5 text-sm hover:bg-slate-50">{{ __('Profil saya') }}</a>
-                        <button type="submit" form="gk-logout" class="w-full border-t border-slate-100 px-4 py-2.5 text-left text-sm font-semibold text-red-600 hover:bg-red-50">{{ __('Keluar') }}</button>
-                    </div>
+                <div x-show="open" x-cloak x-transition.origin.top.right class="absolute right-0 mt-2 w-44 overflow-hidden rounded-xl border border-slate-200 bg-white shadow-lg" role="menu">
+                    <a href="{{ route('profile.edit') }}" role="menuitem" class="block px-4 py-2.5 text-sm font-semibold hover:bg-slate-50">{{ __('Profil') }}</a>
                 </div>
             </div>
-        </header>
+        </div>
+    </div>
+
+    {{-- Menu utama (layar lebar): teks saja, baris boleh membungkus agar tidak rusak saat panjang teks berubah --}}
+    <nav class="hidden border-t border-teal-900/5 lg:block" aria-label="{{ __('Menu utama') }}">
+        <div class="mx-auto max-w-6xl px-6">
+            <div class="gk-nav-list">
+                @foreach ($itemMenu as [$label, $rute, $izin, $pola])
+                    <a href="{{ route($rute) }}" class="gk-nav-link" @if(request()->routeIs($pola)) aria-current="page" @endif>{{ __($label) }}</a>
+                @endforeach
+            </div>
+        </div>
+    </nav>
+
+    {{-- Menu seluler --}}
+    <div id="gk-drawer" x-show="drawer" x-cloak class="gk-nav-drawer max-h-[calc(100vh-4rem)] overflow-y-auto border-t border-teal-900/10 px-4 pb-4 pt-3 lg:hidden">
+        @can('lihat-daftar-kampanye')
+            <form action="{{ route('kampanye.index') }}" method="GET" role="search" class="relative mb-2 md:hidden">
+                <x-icon name="search" class="pointer-events-none absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-stone-400" />
+                <input type="search" name="q" value="{{ request('q') }}" placeholder="{{ __('Cari kampanye...') }}" aria-label="{{ __('Cari kampanye...') }}"
+                       class="w-full rounded-full border border-stone-200 bg-white py-2 pl-10 pr-4 text-sm placeholder:text-stone-400 focus:border-teal-500 focus:outline-none focus:ring-2 focus:ring-teal-200">
+            </form>
+        @endcan
+        <div class="flex flex-col">
+            @foreach ($itemMenu as [$label, $rute, $izin, $pola])
+                <a href="{{ route($rute) }}" class="gk-nav-link py-3" @if(request()->routeIs($pola)) aria-current="page" @endif><span class="relative">{{ __($label) }}</span></a>
+            @endforeach
+            <a href="{{ route('profile.edit') }}" class="gk-nav-link py-3" @if(request()->routeIs('profile.*')) aria-current="page" @endif>{{ __('Profil') }}</a>
+            <button type="submit" form="gk-logout" class="gk-nav-link py-3 text-left">{{ __('Keluar') }}</button>
+        </div>
+    </div>
+</header>
 @else
-{{-- Pengunjung (belum login): tetap memakai navbar atas --}}
-<header class="gk-header sticky top-0 z-40 border-b border-teal-100 bg-white/90 text-stone-800 backdrop-blur" x-data="{ menu: false }">
+{{-- Pengunjung (belum login): navbar atas --}}
+<header class="gk-header sticky top-0 z-40 border-b border-teal-100 text-stone-800 backdrop-blur" x-data="{ menu: false }" x-on:keydown.escape.window="menu = false">
     <div class="mx-auto flex h-16 max-w-6xl items-center gap-4 px-4 sm:px-6">
-        <a href="{{ route('beranda') }}" class="gk-serif flex items-center gap-2 text-xl tracking-tight text-teal-800">
+        <a href="{{ route('beranda') }}" class="gk-serif flex shrink-0 items-center gap-2 text-xl tracking-tight text-teal-800">
             <span class="grid h-9 w-9 place-items-center rounded-xl gk-btn-gold">
                 <svg class="h-5 w-5" viewBox="0 0 24 24" fill="currentColor"><path d="M12 21s-7.5-4.6-9.6-9.2C.9 8.4 2.6 5 6 5c2 0 3.3 1 4 2.2C10.700 6 12 5 14 5c3.400 0 5.100 3.400 3.600 6.800C19.500 16.400 12 21 12 21z"/></svg>
             </span>
             GalangKita
         </a>
 
-        <nav class="ml-4 hidden items-center gap-1 md:flex">
-            <a href="{{ route('beranda') }}" class="rounded-lg px-3 py-2 text-sm font-semibold text-stone-600 hover:bg-teal-50 hover:text-teal-800">{{ __('Beranda') }}</a>
-            <a href="{{ route('kampanye.index') }}" class="rounded-lg px-3 py-2 text-sm font-semibold text-stone-600 hover:bg-teal-50 hover:text-teal-800">{{ __('Kampanye') }}</a>
-            <a href="{{ route('tentang') }}" class="rounded-lg px-3 py-2 text-sm font-semibold text-stone-600 hover:bg-teal-50 hover:text-teal-800">{{ __('Tentang') }}</a>
+        <nav class="gk-nav-list ml-4 hidden md:flex" aria-label="{{ __('Menu utama') }}">
+            <a href="{{ route('beranda') }}" class="gk-nav-link" @if(request()->routeIs('beranda')) aria-current="page" @endif>{{ __('Beranda') }}</a>
+            <a href="{{ route('kampanye.index') }}" class="gk-nav-link" @if(request()->routeIs('kampanye.*')) aria-current="page" @endif>{{ __('Kampanye') }}</a>
+            <a href="{{ route('tentang') }}" class="gk-nav-link" @if(request()->routeIs('tentang')) aria-current="page" @endif>{{ __('Tentang') }}</a>
         </nav>
 
-        <div class="ml-auto flex items-center gap-2">
+        <div class="ml-auto flex shrink-0 items-center gap-3">
             <x-lang-switch />
-            <a href="{{ route('login') }}" class="hidden rounded-lg px-3 py-2 text-sm font-semibold text-stone-700 hover:bg-teal-50 sm:block">{{ __('Masuk') }}</a>
+            <a href="{{ route('login') }}" class="gk-nav-link hidden sm:inline-flex" @if(request()->routeIs('login')) aria-current="page" @endif>{{ __('Masuk') }}</a>
             <a href="{{ route('register') }}" class="rounded-lg gk-btn-gold px-4 py-2 text-sm font-bold shadow-sm">{{ __('Daftar') }}</a>
-            <button type="button" class="grid h-10 w-10 place-items-center rounded-lg text-stone-700 hover:bg-teal-50 md:hidden" x-on:click="menu = !menu" aria-label="{{ __('Menu utama') }}">
+            <button type="button" class="grid h-10 w-10 place-items-center rounded-lg text-stone-700 hover:bg-teal-50 md:hidden" x-on:click="menu = !menu"
+                    :aria-expanded="menu.toString()" aria-label="{{ __('Menu utama') }}">
                 <x-icon name="menu" class="h-6 w-6" />
             </button>
         </div>
     </div>
 
-    <div x-show="menu" x-cloak x-transition class="border-t border-teal-100 bg-white px-4 py-3 md:hidden">
-        <div class="flex flex-col gap-1">
-            <a href="{{ route('beranda') }}" class="rounded-lg px-3 py-2.5 text-sm font-semibold text-stone-700">{{ __('Beranda') }}</a>
-            <a href="{{ route('kampanye.index') }}" class="rounded-lg px-3 py-2.5 text-sm font-semibold text-stone-700">{{ __('Kampanye') }}</a>
-            <a href="{{ route('tentang') }}" class="rounded-lg px-3 py-2.5 text-sm font-semibold text-stone-700">{{ __('Tentang') }}</a>
-            <a href="{{ route('login') }}" class="rounded-lg px-3 py-2.5 text-sm font-semibold text-stone-700">{{ __('Masuk') }}</a>
+    <div x-show="menu" x-cloak class="gk-nav-drawer border-t border-teal-100 px-4 py-3 md:hidden">
+        <div class="flex flex-col">
+            <a href="{{ route('beranda') }}" class="gk-nav-link py-3" @if(request()->routeIs('beranda')) aria-current="page" @endif>{{ __('Beranda') }}</a>
+            <a href="{{ route('kampanye.index') }}" class="gk-nav-link py-3" @if(request()->routeIs('kampanye.*')) aria-current="page" @endif>{{ __('Kampanye') }}</a>
+            <a href="{{ route('tentang') }}" class="gk-nav-link py-3" @if(request()->routeIs('tentang')) aria-current="page" @endif>{{ __('Tentang') }}</a>
+            <a href="{{ route('login') }}" class="gk-nav-link py-3" @if(request()->routeIs('login')) aria-current="page" @endif>{{ __('Masuk') }}</a>
         </div>
     </div>
 </header>
@@ -206,11 +172,6 @@
         <p>&copy; {{ date('Y') }} GalangKita &middot; <a href="{{ route('tentang') }}" class="hover:text-white hover:underline">{{ __('Tentang') }}</a></p>
     </div>
 </footer>
-
-@auth
-    </div>{{-- /kolom konten --}}
-</div>{{-- /layout sidebar --}}
-@endauth
 
 <div x-data="{ items: [], add(d) { const id = Date.now() + Math.random(); this.items.push({ id, m: d.m, t: d.t || 'success' }); setTimeout(() => this.items = this.items.filter(i => i.id !== id), 4500); } }"
      x-on:toast.window="add($event.detail)"

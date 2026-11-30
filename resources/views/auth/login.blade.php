@@ -8,8 +8,8 @@
 
     <form method="POST" action="{{ route('login') }}" novalidate class="mt-6 space-y-4">
         @csrf
-        <x-field name="email" type="email" :label="__('Email')" autocomplete="username" autofocus placeholder="nama@gmail.com" />
-        <x-field name="password" type="password" :label="__('Kata sandi')" autocomplete="current-password" />
+        <x-field name="email" type="email" v="required|email" :label="__('Email')" autocomplete="username" autofocus placeholder="nama@gmail.com" />
+        <x-field name="password" type="password" v="required" :label="__('Kata sandi')" autocomplete="current-password" />
 
         <div class="flex items-center justify-between text-sm">
             <label class="flex items-center gap-2 text-slate-600">

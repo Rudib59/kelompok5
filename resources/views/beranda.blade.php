@@ -30,7 +30,7 @@
         <div class="gk-reveal grid grid-cols-2 gap-4" style="--d: 150ms">
             <div class="col-span-2 rounded-2xl bg-white/5 p-6 ring-1 ring-white/10 backdrop-blur">
                 <p class="text-sm font-semibold uppercase tracking-widest text-stone-400">{{ __('Dana terkumpul') }}</p>
-                <p class="gk-serif gk-gold mt-2 text-4xl font-bold sm:text-5xl">Rp {{ number_format($totalTerkumpul, 0, ',', '.') }}</p>
+                <p class="gk-serif gk-gold mt-2 text-4xl font-bold sm:text-5xl">{{ \App\Support\Rupiah::format($totalTerkumpul) }}</p>
             </div>
             @php
                 $angka = [[__('Kampanye aktif'), $jumlahKampanye], [__('Donatur'), $jumlahDonatur], [__('Donasi tercatat'), $jumlahDonasi]];

@@ -63,7 +63,7 @@
                     </td>
 
                     <td class="whitespace-nowrap p-4 font-semibold text-slate-700">
-                        Rp {{ number_format($k->target_dana, 0, ',', '.') }}
+                        {{ \App\Support\Rupiah::format($k->target_dana) }}
                     </td>
 
                     <td class="p-4">

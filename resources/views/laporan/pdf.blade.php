@@ -32,7 +32,7 @@
         <tr>
             <td>
                 <div class="label">{{ __('Total dana terverifikasi') }}</div>
-                <div class="value">Rp {{ number_format($rekap->sum('total'), 0, ',', '.') }}</div>
+                <div class="value">{{ \App\Support\Rupiah::format($rekap->sum('total')) }}</div>
             </td>
             <td>
                 <div class="label">{{ __('Jumlah donasi terverifikasi') }}</div>
@@ -56,7 +56,7 @@
                     <td>{{ $i + 1 }}</td>
                     <td>{{ app()->getLocale() === 'en' && $r->judul_en ? $r->judul_en : $r->judul }}</td>
                     <td class="num">{{ $r->jumlah }}</td>
-                    <td class="num">Rp {{ number_format($r->total, 0, ',', '.') }}</td>
+                    <td class="num">{{ \App\Support\Rupiah::format($r->total) }}</td>
                 </tr>
             @empty
                 <tr>

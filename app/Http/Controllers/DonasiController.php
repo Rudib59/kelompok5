@@ -3,6 +3,7 @@
 namespace App\Http\Controllers;
 
 use App\Models\Donasi;
+use App\Support\Rupiah;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Gate;
 
@@ -34,14 +35,19 @@ class DonasiController extends Controller
 
     public function store(Request $request)   // mengajukan donasi
     {
+        $min = (int) config('galangkita.nominal.donasi_min');
+        $maks = (int) config('galangkita.nominal.donasi_maks');
+
         $data = $request->validate([
             'kampanye_id' => ['required', 'exists:kampanyes,id'],
-            'nominal'     => ['required', 'integer', 'min:10000'],
+            'nominal'     => ['required', 'regex:/^[0-9]+$/', 'integer', 'gt:0', 'between:' . $min . ',' . $maks],
         ], [
             'kampanye_id.exists' => __('Kampanye tidak ditemukan.'),
-            'nominal.required'   => __('Nominal donasi wajib diisi.'),
-            'nominal.integer'    => __('Nominal harus berupa angka bulat.'),
-            'nominal.min'        => __('Nominal donasi minimal Rp 10.000.'),
+            'nominal.required'   => __('validasi.wajib'),
+            'nominal.regex'      => __('validasi.nominal_angka'),
+            'nominal.integer'    => __('validasi.nominal_angka'),
+            'nominal.gt'         => __('validasi.nominal_positif'),
+            'nominal.between'    => __('validasi.nominal_rentang', ['min' => Rupiah::format($min), 'max' => Rupiah::format($maks)]),
         ]);
 
         $donatur = $request->user()->donatur;   // identitas dari sesi, bukan dari input

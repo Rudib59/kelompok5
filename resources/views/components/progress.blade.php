@@ -5,7 +5,7 @@
         <div class="gk-grow h-full rounded-full bg-gradient-to-r from-teal-500 to-emerald-400" style="width: {{ $persen }}%"></div>
     </div>
     <div class="mt-2 flex items-end justify-between text-sm">
-        <p><span class="font-extrabold text-slate-900">Rp {{ number_format($terkumpul, 0, ',', '.') }}</span>
+        <p><span class="font-extrabold text-slate-900">{{ \App\Support\Rupiah::format($terkumpul) }}</span>
            <span class="text-slate-500">{{ __('terkumpul') }}</span></p>
         <p class="font-bold text-teal-700">{{ $persen }}%</p>
     </div>

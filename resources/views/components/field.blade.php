@@ -1,17 +1,29 @@
-@props(['name', 'label', 'type' => 'text', 'value' => null, 'hint' => null])
-@php $galat = $errors->first($name); @endphp
-<div x-data="{ lihat: false }">
+@props(['name', 'label', 'type' => 'text', 'value' => null, 'hint' => null, 'v' => null])
+@php
+    $galat = $errors->first($name);
+    // Aturan klien (data-v). Password baru otomatis memakai aturan 'password' lewat v="required|password".
+    $kelas = 'w-full rounded-xl border p-3 text-sm focus:outline-none focus:ring-2 ' . ($galat ? 'border-red-400 bg-red-50/40 focus:border-red-500 focus:ring-red-200' : 'border-slate-200 focus:border-teal-500 focus:ring-teal-200');
+@endphp
+<div data-gk-field x-data="{ lihat: false, t: {{ \Illuminate\Support\Js::from(['tampil' => __('ui.tampilkan_sandi'), 'sembunyi' => __('ui.sembunyikan_sandi')]) }}, bhs: window.GK.locale }"
+     x-on:gk-locale.window="bhs = window.GK.locale">
     <label for="{{ $name }}" class="block text-sm font-semibold text-stone-700">{{ $label }}</label>
     <div class="relative mt-1">
         @if ($type === 'password')
-            <input id="{{ $name }}" name="{{ $name }}" :type="lihat ? 'text' : 'password'"
-                   {{ $attributes->merge(['class' => 'w-full rounded-xl border p-3 pr-16 text-sm focus:outline-none focus:ring-2 ' . ($galat ? 'border-red-400 bg-red-50/40 focus:border-red-500 focus:ring-red-200' : 'border-slate-200 focus:border-teal-500 focus:ring-teal-200')]) }}
+            <input id="{{ $name }}" name="{{ $name }}" :type="lihat ? 'text' : 'password'" @if($v) data-v="{{ $v }}" @endif
+                   {{ $attributes->merge(['class' => $kelas . ' pr-12']) }}
                    @if($galat) aria-invalid="true" aria-describedby="{{ $name }}-galat" @endif>
-            <button type="button" x-on:click="lihat = !lihat" class="absolute inset-y-0 right-3 my-auto h-8 rounded-lg px-2 text-xs font-bold text-teal-700 hover:bg-teal-50"
-                    x-text="lihat ? @js(__('Sembunyikan')) : @js(__('Lihat'))"></button>
+            {{-- Ikon mata: terbuka = kata sandi terlihat, tertutup = tersembunyi. aria-label mengikuti bahasa aktif. --}}
+            <button type="button" data-gk-keep x-on:click="lihat = !lihat"
+                    class="absolute inset-y-0 right-2 my-auto grid h-8 w-8 place-items-center rounded-lg text-stone-500 hover:bg-teal-50 hover:text-teal-700 focus:outline-none focus-visible:ring-2 focus-visible:ring-teal-300"
+                    :aria-label="lihat ? window.GK.dict[bhs]['ui.sembunyikan_sandi'] : window.GK.dict[bhs]['ui.tampilkan_sandi']"
+                    :aria-pressed="lihat.toString()"
+                    :title="lihat ? window.GK.dict[bhs]['ui.sembunyikan_sandi'] : window.GK.dict[bhs]['ui.tampilkan_sandi']">
+                <span x-show="lihat" x-cloak><x-icon name="eye" class="h-5 w-5" /></span>
+                <span x-show="!lihat"><x-icon name="eye-off" class="h-5 w-5" /></span>
+            </button>
         @else
-            <input id="{{ $name }}" name="{{ $name }}" type="{{ $type }}" value="{{ $value ?? old($name) }}"
-                   {{ $attributes->merge(['class' => 'w-full rounded-xl border p-3 text-sm focus:outline-none focus:ring-2 ' . ($galat ? 'border-red-400 bg-red-50/40 focus:border-red-500 focus:ring-red-200' : 'border-slate-200 focus:border-teal-500 focus:ring-teal-200')]) }}
+            <input id="{{ $name }}" name="{{ $name }}" type="{{ $type }}" value="{{ $value ?? old($name) }}" @if($v) data-v="{{ $v }}" @endif
+                   {{ $attributes->merge(['class' => $kelas]) }}
                    @if($galat) aria-invalid="true" aria-describedby="{{ $name }}-galat" @endif>
         @endif
     </div>
