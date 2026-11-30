@@ -9,7 +9,7 @@
 <a href="{{ route('kampanye.index') }}" class="text-sm font-semibold text-slate-500 hover:text-teal-700">&larr; {{ __('Semua kampanye') }}</a>
 
 <div class="mt-4 grid gap-6 lg:grid-cols-3"
-     x-data="{ buka: {{ $errors->has('nominal') || $errors->has('kampanye_id') ? 'true' : 'false' }}, nominal: {{ (int) old('nominal', 50000) }} }"
+     x-data="{ buka: {{ $errors->has('nominal') || $errors->has('kampanye_id') ? 'true' : 'false' }}, nominal: '{{ (int) old('nominal', 50000) }}' }"
      x-effect="document.body.classList.toggle('overflow-hidden', buka)"
      x-on:keydown.escape.window="buka = false">
     <div class="lg:col-span-2">
@@ -35,8 +35,8 @@
 
                 <div class="mt-6 grid grid-cols-3 divide-x divide-slate-100 rounded-xl bg-slate-50 py-4 text-center">
                     <div><p class="text-xl font-extrabold">{{ $kampanye->jumlah_donatur }}</p><p class="text-xs text-slate-500">{{ __('Donasi terverifikasi') }}</p></div>
-                    <div><p class="text-xl font-extrabold">Rp {{ number_format($kampanye->target_dana, 0, ',', '.') }}</p><p class="text-xs text-slate-500">{{ __('Target dana') }}</p></div>
-                    <div><p class="text-xl font-extrabold">Rp {{ number_format($sisa, 0, ',', '.') }}</p><p class="text-xs text-slate-500">{{ __('Masih dibutuhkan') }}</p></div>
+                    <div><p class="text-xl font-extrabold">{{ \App\Support\Rupiah::format($kampanye->target_dana) }}</p><p class="text-xs text-slate-500">{{ __('Target dana') }}</p></div>
+                    <div><p class="text-xl font-extrabold">{{ \App\Support\Rupiah::format($sisa) }}</p><p class="text-xs text-slate-500">{{ __('Masih dibutuhkan') }}</p></div>
                 </div>
             </div>
         </div>
@@ -73,7 +73,7 @@
                             <p class="truncate font-semibold">{{ mb_substr($d->donatur->nama, 0, 1) }}{{ str_repeat('*', max(2, min(8, mb_strlen($d->donatur->nama) - 1))) }}</p>
                             <p class="text-xs text-slate-500">{{ \Illuminate\Support\Carbon::parse($d->tanggal_donasi)->diffForHumans() }}</p>
                         </div>
-                        <p class="font-extrabold text-teal-700">Rp {{ number_format($d->nominal, 0, ',', '.') }}</p>
+                        <p class="font-extrabold text-teal-700">{{ \App\Support\Rupiah::format($d->nominal) }}</p>
                     </li>
                 @empty
                     <li class="py-6 text-center text-slate-500">{{ __('Belum ada donasi terverifikasi. Jadilah yang pertama!') }}</li>
@@ -86,8 +86,8 @@
     <aside class="lg:sticky lg:top-24 lg:self-start">
         <div class="rounded-2xl border border-teal-200 bg-white p-6 shadow-sm">
             <p class="text-sm font-semibold text-slate-500">{{ __('Terkumpul') }}</p>
-            <p class="gk-serif text-3xl text-teal-800">Rp {{ number_format((int) $kampanye->terkumpul, 0, ',', '.') }}</p>
-            <p class="mt-1 text-sm text-slate-500">{{ __('dari target') }} Rp {{ number_format($kampanye->target_dana, 0, ',', '.') }}</p>
+            <p class="gk-serif text-3xl text-teal-800">{{ \App\Support\Rupiah::format((int) $kampanye->terkumpul) }}</p>
+            <p class="mt-1 text-sm text-slate-500">{{ __('dari target') }} {{ \App\Support\Rupiah::format($kampanye->target_dana) }}</p>
 
             @if ($bisaDonasi)
                 <button type="button" x-on:click="buka = true" class="mt-5 w-full rounded-xl gk-btn-gold py-3 font-extrabold shadow-sm">{{ __('Donasi sekarang') }}</button>
@@ -119,26 +119,22 @@
 
             <div class="mt-4 grid grid-cols-3 gap-2">
                 @foreach ([25000, 50000, 100000, 250000, 500000, 1000000] as $n)
-                    <button type="button" x-on:click="nominal = {{ $n }}"
-                            :class="nominal === {{ $n }} ? 'border-teal-700 bg-teal-50 text-teal-700' : 'border-slate-200 hover:bg-slate-50'"
+                    <button type="button" x-on:click="nominal = '{{ $n }}'; $nextTick(() => window.GK.revalidate($el.closest('form')))"
+                            :class="Number(nominal) === {{ $n }} ? 'border-teal-700 bg-teal-50 text-teal-700' : 'border-slate-200 hover:bg-slate-50'"
                             class="rounded-xl border px-2 py-2 text-sm font-bold">{{ $n >= 1000000 ? '1 ' . __('jt') : number_format($n / 1000, 0) . 'rb' }}</button>
                 @endforeach
             </div>
 
-            <label class="mt-4 block text-sm font-semibold">{{ __('Nominal lainnya (Rp)') }}
-                <input type="number" name="nominal" min="10000" step="1000" x-model.number="nominal" required inputmode="numeric"
-                       class="mt-1 w-full rounded-xl border p-3 text-lg font-extrabold focus:outline-none focus:ring-2 {{ $errors->has('nominal') ? 'border-red-400 focus:ring-red-200' : 'border-slate-200 focus:border-teal-500 focus:ring-teal-200' }}">
-            </label>
-            @error('nominal')
-                <p role="alert" class="mt-1.5 flex items-start gap-1.5 text-xs font-semibold text-red-600"><x-icon name="alert" class="mt-px h-4 w-4 shrink-0" />{{ $message }}</p>
-            @else
-                <p class="mt-1 text-xs text-slate-500">{{ __('Minimal Rp 10.000') }}</p>
-            @enderror
+            <div class="mt-4">
+                <x-nominal name="nominal" model="nominal" :label="__('Nominal lainnya (Rp)')" large :preview="false" placeholder=""
+                           :min="config('galangkita.nominal.donasi_min')" :max="config('galangkita.nominal.donasi_maks')" />
+                <p class="mt-1 text-xs text-slate-500">{{ __('ui.nominal_minmaks', ['min' => \App\Support\Rupiah::format(config('galangkita.nominal.donasi_min')), 'max' => \App\Support\Rupiah::format(config('galangkita.nominal.donasi_maks'))]) }}</p>
+            </div>
 
             <p class="mt-3 rounded-lg bg-slate-50 p-3 text-xs text-slate-600">{{ __('Donasimu akan diverifikasi petugas sebelum tercatat.') }}</p>
 
-            <button class="mt-4 w-full rounded-xl gk-btn-gold py-3 font-extrabold shadow-sm">
-                {{ __('Donasi') }} <span x-text="'Rp ' + Number(nominal || 0).toLocaleString('{{ app()->getLocale() === 'en' ? 'en-US' : 'id-ID' }}')"></span>
+            <button type="submit" class="mt-4 w-full rounded-xl gk-btn-gold py-3 font-extrabold shadow-sm">
+                {{ __('Donasi') }} <span x-text="/^\d+$/.test(String(nominal).trim()) ? window.GK.rp(String(nominal).trim()) : ''"></span>
             </button>
         </form>
     </div>

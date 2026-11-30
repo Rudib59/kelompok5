@@ -8,7 +8,7 @@
 
     <form method="POST" action="{{ route('password.email') }}" novalidate class="mt-6 space-y-4">
         @csrf
-        <x-field name="email" type="email" :label="__('Email')" autofocus placeholder="nama@gmail.com" />
+        <x-field name="email" type="email" v="required|email" :label="__('Email')" autofocus placeholder="nama@gmail.com" />
         <button class="w-full rounded-xl gk-btn-gold py-3 font-extrabold">{{ __('Kirim tautan reset') }}</button>
     </form>
 

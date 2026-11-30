@@ -41,18 +41,11 @@
 
     <section class="gk-reveal">
         <h2 class="text-2xl font-extrabold">{{ __('Yang kami pegang') }}</h2>
-        <div class="mt-6 grid gap-4 sm:grid-cols-3">
-            @foreach ([
-                ['shield', 'Dapat diperiksa', 'Setiap kampanye mencantumkan nama sumber, tanggal laporan, dan tautan.'],
-                ['users', 'Privasi donatur', 'Nama donatur pada daftar publik disamarkan. Role pengguna ditetapkan sistem, bukan input pengguna.'],
-                ['check', 'Diverifikasi manusia', 'Donasi baru dihitung setelah petugas memverifikasinya.'],
-            ] as [$ik, $j, $d])
-                <div class="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm">
-                    <span class="grid h-10 w-10 place-items-center rounded-xl bg-teal-50 text-teal-700"><x-icon :name="$ik" class="h-5 w-5" /></span>
-                    <h3 class="mt-3 font-extrabold">{{ __($j) }}</h3>
-                    <p class="mt-1 text-sm text-slate-600">{{ __($d) }}</p>
-                </div>
-            @endforeach
+        <div class="mt-6">
+            <div class="flex items-center gap-4 rounded-2xl border border-slate-200 bg-white p-5 shadow-sm">
+                <span class="grid h-10 w-10 shrink-0 place-items-center rounded-xl bg-teal-50 text-teal-700"><x-icon name="shield" class="h-5 w-5" /></span>
+                <h3 class="font-extrabold">{{ __('Setiap kampanye menyertakan sumbernya') }}</h3>
+            </div>
         </div>
     </section>
 

@@ -17,7 +17,15 @@ class PasswordController extends Controller
     {
         $validated = $request->validateWithBag('updatePassword', [
             'current_password' => ['required', 'current_password'],
-            'password' => ['required', Password::defaults(), 'confirmed'],
+            'password' => ['required', Password::min(8)->letters()->numbers(), 'confirmed'],
+        ], [
+            'current_password.required' => __('validasi.wajib'),
+            'current_password.current_password' => __('Kata sandi saat ini salah.'),
+            'password.required' => __('validasi.wajib'),
+            'password.confirmed' => __('validasi.konfirmasi'),
+            'password.min' => __('validasi.sandi_min', ['min' => 8]),
+            'password.letters' => __('validasi.sandi_kombinasi'),
+            'password.numbers' => __('validasi.sandi_kombinasi'),
         ]);
 
         $request->user()->update([

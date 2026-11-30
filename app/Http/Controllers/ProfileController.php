@@ -108,13 +108,15 @@ class ProfileController extends Controller
     {
         $request->validate([
             'current_password' => ['required', 'current_password'],
-            'password'         => ['required', 'confirmed', Password::min(8), 'different:current_password'],
+            'password'         => ['required', 'confirmed', Password::min(8)->letters()->numbers(), 'different:current_password'],
         ], [
             'current_password.required'         => __('Kata sandi saat ini wajib diisi.'),
             'current_password.current_password' => __('Kata sandi saat ini salah.'),
             'password.required'                 => __('Kata sandi baru wajib diisi.'),
-            'password.confirmed'                => __('Konfirmasi kata sandi tidak cocok dengan kata sandi baru.'),
-            'password.min'                      => __('Kata sandi minimal :min karakter.', ['min' => 8]),
+            'password.confirmed'                => __('validasi.konfirmasi'),
+            'password.min'                      => __('validasi.sandi_min', ['min' => 8]),
+            'password.letters'                  => __('validasi.sandi_kombinasi'),
+            'password.numbers'                  => __('validasi.sandi_kombinasi'),
             'password.different'                => __('Kata sandi baru harus berbeda dari yang lama.'),
         ]);
 

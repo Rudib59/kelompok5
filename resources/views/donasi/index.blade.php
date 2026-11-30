@@ -26,7 +26,7 @@
             <tr class="hover:bg-slate-50">
                 <td class="p-3 font-semibold">{{ $d->donatur->nama }}</td>
                 <td class="max-w-[16rem] truncate p-3 text-slate-600">{{ $d->kampanye->judul_tampil }}</td>
-                <td class="p-3 font-extrabold">Rp {{ number_format($d->nominal, 0, ',', '.') }}</td>
+                <td class="p-3 font-extrabold">{{ \App\Support\Rupiah::format($d->nominal) }}</td>
                 <td class="p-3 text-slate-500">{{ $d->tanggal_donasi }}</td>
                 <td class="p-3"><x-status-badge :terverifikasi="(bool) $d->tanggal_verifikasi" /></td>
                 <td class="whitespace-nowrap p-3 text-right">

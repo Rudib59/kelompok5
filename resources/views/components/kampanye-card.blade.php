@@ -12,6 +12,6 @@
         <span class="text-xs font-bold uppercase tracking-wide text-teal-700">{{ $kat->nama_tampil ?? '-' }}@if($kampanye->lokasi) <span class="font-medium normal-case tracking-normal text-slate-400">&middot; {{ $kampanye->lokasi }}</span>@endif</span>
         <h3 class="mt-1 line-clamp-2 font-extrabold leading-snug group-hover:text-teal-700">{{ $kampanye->judul_tampil }}</h3>
         <x-progress :terkumpul="(int) ($kampanye->terkumpul ?? 0)" :target="$kampanye->target_dana" class="mt-4" />
-        <p class="mt-3 text-xs text-slate-500">{{ __('Target') }} Rp {{ number_format($kampanye->target_dana, 0, ',', '.') }}</p>
+        <p class="mt-3 text-xs text-slate-500">{{ __('Target') }} {{ \App\Support\Rupiah::format($kampanye->target_dana) }}</p>
     </div>
 </a>

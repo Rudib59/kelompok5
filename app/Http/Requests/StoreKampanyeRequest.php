@@ -2,6 +2,7 @@
 
 namespace App\Http\Requests;
 
+use App\Support\Rupiah;
 use Illuminate\Foundation\Http\FormRequest;
 
 class StoreKampanyeRequest extends FormRequest
@@ -25,7 +26,7 @@ class StoreKampanyeRequest extends FormRequest
             'sumber_url'     => ['nullable', 'url', 'max:500'],
             'sumber_tanggal' => ['nullable', 'date'],
             'tahun_mulai'    => ['required', 'integer', 'between:2000,' . date('Y')],
-            'target_dana'    => ['required', 'integer', 'min:100000'],
+            'target_dana'    => ['required', 'regex:/^[0-9]+$/', 'integer', 'gt:0', 'between:' . config('galangkita.nominal.target_min') . ',' . config('galangkita.nominal.target_maks')],
             'gambar'         => ['nullable', 'image', 'mimes:jpg,jpeg,png,webp', 'max:3072'],
         ];
     }
@@ -41,7 +42,13 @@ class StoreKampanyeRequest extends FormRequest
             'penggalang.min'      => __('Nama penggalang minimal :min karakter.'),
             'tahun_mulai.integer' => __('Tahun mulai harus berupa bilangan bulat.'),
             'tahun_mulai.between' => __('Tahun mulai harus antara :min sampai :max.'),
-            'target_dana.min'     => __('Target dana minimal Rp :min.'),
+            'target_dana.regex'   => __('validasi.nominal_angka'),
+            'target_dana.integer' => __('validasi.nominal_angka'),
+            'target_dana.gt'      => __('validasi.nominal_positif'),
+            'target_dana.between' => __('validasi.nominal_rentang', [
+                'min' => Rupiah::format(config('galangkita.nominal.target_min')),
+                'max' => Rupiah::format(config('galangkita.nominal.target_maks')),
+            ]),
             'sumber_url.url'      => __('Tautan sumber harus berupa URL lengkap, misalnya https://...'),
             'gambar.image'        => __('File harus berupa gambar.'),
             'gambar.mimes'        => __('Format gambar harus JPG, PNG, atau WEBP.'),

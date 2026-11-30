@@ -7,7 +7,7 @@
 
 @php $total = $donasis->getCollection()->whereNotNull('tanggal_verifikasi')->sum('nominal'); @endphp
 <div class="mt-6 grid gap-4 sm:grid-cols-2">
-    <x-stat label="Total donasi terverifikasi (halaman ini)" :nilai="'Rp ' . number_format($total, 0, ',', '.')" ikon="heart" />
+    <x-stat label="Total donasi terverifikasi (halaman ini)" :nilai="\App\Support\Rupiah::format($total)" ikon="heart" />
     <x-stat label="Jumlah donasi" :nilai="$donasis->total()" ikon="receipt" warna="bg-sky-50 text-sky-700" />
 </div>
 
@@ -20,7 +20,7 @@
                     <p class="truncate font-bold">{{ $d->kampanye->judul_tampil }}</p>
                     <p class="text-xs text-slate-500">{{ $d->tanggal_donasi }}</p>
                 </div>
-                <p class="font-extrabold">Rp {{ number_format($d->nominal, 0, ',', '.') }}</p>
+                <p class="font-extrabold">{{ \App\Support\Rupiah::format($d->nominal) }}</p>
                 <x-status-badge :terverifikasi="(bool) $d->tanggal_verifikasi" />
             </a>
         </li>

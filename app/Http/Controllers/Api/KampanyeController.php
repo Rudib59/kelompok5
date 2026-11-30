@@ -79,7 +79,7 @@ class KampanyeController extends Controller
             'judul'       => ['required', 'string', 'min:3', 'max:150'],
             'penggalang'  => ['required', 'string', 'min:3', 'max:100'],
             'tahun_mulai' => ['required', 'integer', 'between:2000,' . date('Y')],
-            'target_dana' => ['required', 'integer', 'min:100000'],
+            'target_dana' => ['required', 'regex:/^[0-9]+$/', 'integer', 'gt:0', 'between:' . config('galangkita.nominal.target_min') . ',' . config('galangkita.nominal.target_maks')],
         ];
 
         return $sebagian
@@ -95,7 +95,13 @@ class KampanyeController extends Controller
             'judul.min'           => __('Judul kampanye minimal :min karakter.'),
             'judul.string'        => __('Judul kampanye harus berupa teks.'),
             'tahun_mulai.between' => __('Tahun mulai harus antara :min sampai :max.'),
-            'target_dana.min'     => __('Target dana minimal Rp :min.'),
+            'target_dana.regex'   => __('validasi.nominal_angka'),
+            'target_dana.integer' => __('validasi.nominal_angka'),
+            'target_dana.gt'      => __('validasi.nominal_positif'),
+            'target_dana.between' => __('validasi.nominal_rentang', [
+                'min' => \App\Support\Rupiah::format(config('galangkita.nominal.target_min')),
+                'max' => \App\Support\Rupiah::format(config('galangkita.nominal.target_maks')),
+            ]),
         ];
     }
 

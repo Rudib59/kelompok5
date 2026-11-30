@@ -21,10 +21,19 @@
         .gk-sidebar { view-transition-name: gk-sidebar; scrollbar-width: none; }
         .gk-sidebar::-webkit-scrollbar { display: none; }
         .gk-topbar { view-transition-name: gk-topbar; }
-        .gk-side-active { background: #fbf7f0; color: #115e59; }
-        .gk-side-active::before, .gk-side-active::after { content: ''; position: absolute; right: 0; width: 1.25rem; height: 1.25rem; pointer-events: none; }
-        .gk-side-active::before { top: -1.25rem; border-bottom-right-radius: 1.25rem; box-shadow: .5rem .5rem 0 .5rem #fbf7f0; }
-        .gk-side-active::after { bottom: -1.25rem; border-top-right-radius: 1.25rem; box-shadow: .5rem -.5rem 0 .5rem #fbf7f0; }
+        /* Menu aktif: tab krem menyatu dengan konten (seperti aslinya); pergantian lewat teks */
+        .gk-side-link { color: rgba(204,251,241,.9); transition: color .3s ease, background-color .3s ease, transform .3s ease; }
+        .gk-side-link:hover { color: #fff; background-color: rgba(255,255,255,.1); transform: translateX(3px); }
+        .gk-side-link[aria-current="page"] { background: var(--gk-bg,#fbf7f0); color: #115e59; font-weight: 800; transform: none; }
+        .gk-side-link[aria-current="page"]::before, .gk-side-link[aria-current="page"]::after { content: ''; position: absolute; right: 0; width: 1.25rem; height: 1.25rem; pointer-events: none; }
+        .gk-side-link[aria-current="page"]::before { top: -1.25rem; border-bottom-right-radius: 1.25rem; box-shadow: .5rem .5rem 0 .5rem var(--gk-bg,#fbf7f0); }
+        .gk-side-link[aria-current="page"]::after { bottom: -1.25rem; border-top-right-radius: 1.25rem; box-shadow: .5rem -.5rem 0 .5rem var(--gk-bg,#fbf7f0); }
+        .gk-side-list > a { opacity: 0; animation: gk-item-in .45s cubic-bezier(.2,.8,.2,1) forwards; }
+        @keyframes gk-item-in { from { opacity: 0; transform: translateX(-10px); } to { opacity: 1; transform: none; } }
+        @media (prefers-reduced-motion: reduce) { .gk-side-list > a { animation: none; opacity: 1; } .gk-side-link { transition: none; } }
+        /* navbar pengunjung: menu aktif hanya beda teks */
+        .gk-guest-link { transition: color .3s ease, background-color .3s ease; }
+        .gk-guest-link[aria-current="page"] { color: #115e59; font-weight: 800; }
     </style>
 </head>
 <body class="flex min-h-screen flex-col bg-[#fbf7f0] text-stone-800 antialiased">
@@ -39,6 +48,7 @@
         ['Kelola Kampanye', 'admin.kampanye.index', 'kelola-kampanye', 'admin.kampanye.*', 'clipboard'],
         ['Kampanye Saya', 'penggalang.kampanye.index', 'kelola-kampanye-sendiri', 'penggalang.kampanye.*', 'flag'],
         ['Donasi', 'donasi.index', 'kelola-donasi', 'donasi.index', 'wallet'],
+        ['Riwayat Donasi', 'donasi.riwayat', 'lihat-riwayat-donasi-sendiri', 'donasi.riwayat', 'clock'],
         ['Laporan', 'laporan.index', 'lihat-laporan', 'laporan.*', 'chart'],
         ['Pengguna', 'admin.pengguna.index', 'kelola-pengguna', 'admin.pengguna.*', 'users'],
         ['Pengajuan Penggalang Dana', 'admin.pengajuan-penggalang-dana.index', 'kelola-pengajuan-penggalang-dana', 'admin.pengajuan-penggalang-dana.*', 'clipcheck'],
@@ -64,18 +74,16 @@
         <div class="flex min-h-full w-[72px] shrink-0 flex-col items-center bg-teal-600 pt-[112px]">
             <nav class="flex flex-col items-center gap-1 pb-6">
                 @foreach ($itemMenu as [$label, $rute, $izin, $pola, $ikon])
-                    @php $aktif = request()->routeIs($pola); @endphp
-                    <a href="{{ route($rute) }}" title="{{ __($label) }}" aria-label="{{ __($label) }}" @if($aktif) aria-current="page" @endif
-                       class="relative grid h-11 w-11 place-items-center rounded-xl transition {{ $aktif ? 'bg-white/20 text-white before:absolute before:-left-[14px] before:top-2 before:h-7 before:w-1 before:rounded-r-full before:bg-[#fbf7f0]' : 'text-teal-50/75 hover:bg-white/15 hover:text-white' }}">
+                    {{-- Ikon hanya hiasan: tidak bisa diklik. Pindah menu hanya lewat teks di panel kanan. --}}
+                    <span aria-hidden="true" class="pointer-events-none relative grid h-11 w-11 select-none place-items-center rounded-xl text-teal-50/75">
                         <x-icon :name="$ikon" class="h-5 w-5" />
-                    </a>
+                    </span>
                 @endforeach
             </nav>
             <div class="mt-auto flex h-[76px] items-center justify-center">
-                <button type="submit" form="gk-logout" title="{{ __('Keluar') }}" aria-label="{{ __('Keluar') }}"
-                        class="grid h-11 w-11 place-items-center rounded-xl text-teal-50/75 hover:bg-white/15 hover:text-white">
+                <span aria-hidden="true" class="pointer-events-none grid h-11 w-11 select-none place-items-center rounded-xl text-teal-50/75">
                     <x-icon name="logout" class="h-5 w-5" />
-                </button>
+                </span>
             </div>
         </div>
 
@@ -93,11 +101,11 @@
                 </button>
             </div>
 
-            <nav class="mt-4 flex flex-col gap-1 py-6 pl-4">
+            <nav class="gk-side-list mt-4 flex flex-col gap-1 py-6 pl-4">
                 @foreach ($itemMenu as [$label, $rute, $izin, $pola, $ikon])
                     @php $aktif = request()->routeIs($pola); @endphp
-                    <a href="{{ route($rute) }}" @if($aktif) aria-current="page" @endif
-                       class="relative flex h-11 items-center rounded-l-2xl pl-4 pr-3 text-sm font-semibold transition {{ $aktif ? 'gk-side-active' : 'text-teal-100/90 hover:bg-white/10 hover:text-white' }}">
+                    <a href="{{ route($rute) }}" @if($aktif) aria-current="page" @endif style="animation-delay: {{ $loop->index * 45 }}ms"
+                       title="{{ __($label) }}" class="gk-side-link relative flex h-11 items-center rounded-l-2xl pl-4 pr-3 text-sm font-semibold">
                         <span class="truncate">{{ __($label) }}</span>
                     </a>
                 @endforeach
@@ -139,17 +147,8 @@
                         <span class="hidden max-w-[9rem] truncate text-sm font-semibold sm:block">{{ $u->name }}</span>
                         <svg class="h-4 w-4 text-stone-500" viewBox="0 0 20 20" fill="currentColor"><path d="M5.2 7.5 10 12.300l4.800-4.800 1.200 1.200-6 6-6-6z"/></svg>
                     </button>
-                    <div x-show="open" x-cloak x-transition class="absolute right-0 mt-2 w-60 overflow-hidden rounded-xl border border-slate-200 bg-white shadow-lg">
-                        <div class="border-b border-slate-100 px-4 py-3">
-                            <p class="truncate text-sm font-bold">{{ $u->name }}</p>
-                            <p class="truncate text-xs text-slate-500">{{ $u->email }}</p>
-                            <span class="mt-2 inline-block rounded-full bg-teal-50 px-2 py-0.5 text-xs font-bold capitalize text-teal-700">{{ __($u->getRoleNames()->first() ?? 'tanpa role') }}</span>
-                        </div>
-                        @can('lihat-riwayat-donasi-sendiri')
-                            <a href="{{ route('donasi.riwayat') }}" class="block px-4 py-2.5 text-sm hover:bg-slate-50">{{ __('Riwayat donasi saya') }}</a>
-                        @endcan
-                        <a href="{{ route('profile.edit') }}" class="block px-4 py-2.5 text-sm hover:bg-slate-50">{{ __('Profil saya') }}</a>
-                        <button type="submit" form="gk-logout" class="w-full border-t border-slate-100 px-4 py-2.5 text-left text-sm font-semibold text-red-600 hover:bg-red-50">{{ __('Keluar') }}</button>
+                    <div x-show="open" x-cloak x-transition class="absolute right-0 mt-2 w-44 overflow-hidden rounded-xl border border-slate-200 bg-white shadow-lg">
+                        <a href="{{ route('profile.edit') }}" class="block px-4 py-2.5 text-sm font-semibold hover:bg-slate-50">{{ __('Profil') }}</a>
                     </div>
                 </div>
             </div>
@@ -166,9 +165,8 @@
         </a>
 
         <nav class="ml-4 hidden items-center gap-1 md:flex">
-            <a href="{{ route('beranda') }}" class="rounded-lg px-3 py-2 text-sm font-semibold text-stone-600 hover:bg-teal-50 hover:text-teal-800">{{ __('Beranda') }}</a>
-            <a href="{{ route('kampanye.index') }}" class="rounded-lg px-3 py-2 text-sm font-semibold text-stone-600 hover:bg-teal-50 hover:text-teal-800">{{ __('Kampanye') }}</a>
-            <a href="{{ route('tentang') }}" class="rounded-lg px-3 py-2 text-sm font-semibold text-stone-600 hover:bg-teal-50 hover:text-teal-800">{{ __('Tentang') }}</a>
+            <a href="{{ route('beranda') }}" @if(request()->routeIs('beranda')) aria-current="page" @endif class="gk-guest-link rounded-lg px-3 py-2 text-sm font-semibold text-stone-600 hover:bg-teal-50 hover:text-teal-800">{{ __('Beranda') }}</a>
+            <a href="{{ route('kampanye.index') }}" @if(request()->routeIs('kampanye.*')) aria-current="page" @endif class="gk-guest-link rounded-lg px-3 py-2 text-sm font-semibold text-stone-600 hover:bg-teal-50 hover:text-teal-800">{{ __('Kampanye') }}</a>
         </nav>
 
         <div class="ml-auto flex items-center gap-2">
@@ -183,9 +181,8 @@
 
     <div x-show="menu" x-cloak x-transition class="border-t border-teal-100 bg-white px-4 py-3 md:hidden">
         <div class="flex flex-col gap-1">
-            <a href="{{ route('beranda') }}" class="rounded-lg px-3 py-2.5 text-sm font-semibold text-stone-700">{{ __('Beranda') }}</a>
-            <a href="{{ route('kampanye.index') }}" class="rounded-lg px-3 py-2.5 text-sm font-semibold text-stone-700">{{ __('Kampanye') }}</a>
-            <a href="{{ route('tentang') }}" class="rounded-lg px-3 py-2.5 text-sm font-semibold text-stone-700">{{ __('Tentang') }}</a>
+            <a href="{{ route('beranda') }}" @if(request()->routeIs('beranda')) aria-current="page" @endif class="gk-guest-link rounded-lg px-3 py-2.5 text-sm font-semibold text-stone-700">{{ __('Beranda') }}</a>
+            <a href="{{ route('kampanye.index') }}" @if(request()->routeIs('kampanye.*')) aria-current="page" @endif class="gk-guest-link rounded-lg px-3 py-2.5 text-sm font-semibold text-stone-700">{{ __('Kampanye') }}</a>
             <a href="{{ route('login') }}" class="rounded-lg px-3 py-2.5 text-sm font-semibold text-stone-700">{{ __('Masuk') }}</a>
         </div>
     </div>
@@ -203,7 +200,7 @@
 <footer class="mt-12 bg-teal-950 text-teal-100/70">
     <div class="mx-auto flex max-w-6xl flex-col items-center justify-between gap-3 px-4 py-8 text-sm sm:flex-row sm:px-6">
         <p><span class="gk-serif text-lg text-orange-300">GalangKita</span> &middot; {{ __('Portal penggalangan dana sosial') }}</p>
-        <p>&copy; {{ date('Y') }} GalangKita &middot; <a href="{{ route('tentang') }}" class="hover:text-white hover:underline">{{ __('Tentang') }}</a></p>
+        <p>&copy; {{ date('Y') }} GalangKita</p>
     </div>
 </footer>
 

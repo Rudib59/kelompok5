@@ -61,7 +61,7 @@
                     <template x-if="preview"><img :src="preview" alt="" class="h-full w-full object-cover"></template>
                     <template x-if="!preview"><span>{{ strtoupper(mb_substr($user->name, 0, 1)) }}</span></template>
                 </div>
-                <input x-ref="input" type="file" name="foto" accept="image/png,image/jpeg,image/webp" class="hidden" x-on:change="pilih($event)">
+                <input x-ref="input" type="file" name="foto" data-v="file=3072;jpg,jpeg,png,webp" accept="image/png,image/jpeg,image/webp" class="hidden" x-on:change="pilih($event)">
                 <div class="flex flex-wrap justify-center gap-2">
                     <button type="button" x-on:click="$refs.input.click()" class="inline-flex items-center gap-1.5 rounded-lg border border-slate-200 px-3 py-1.5 text-xs font-bold hover:bg-slate-50">
                         <x-icon name="image" class="h-4 w-4" /> {{ __('Galeri') }}
@@ -82,7 +82,7 @@
             </div>
 
             <div class="flex-1 space-y-4">
-                <x-field name="name" :label="__('Nama lengkap')" :value="old('name', $user->name)" autocomplete="name" />
+                <x-field name="name" v="required|min=3|max=255" :label="__('Nama lengkap')" :value="old('name', $user->name)" autocomplete="name" />
                 <div>
                     <p class="text-sm font-semibold text-stone-700">{{ __('Role') }}</p>
                     <p class="mt-1 inline-block rounded-full bg-teal-50 px-3 py-1 text-xs font-bold capitalize text-teal-700">{{ __($user->getRoleNames()->first() ?? 'tanpa role') }}</p>
@@ -109,13 +109,13 @@
 
         <form method="POST" action="{{ route('profile.email.kode') }}" novalidate class="mt-4 space-y-3">
             @csrf
-            <x-field name="email_baru" type="email" :label="__('Email baru')" placeholder="nama@gmail.com" />
+            <x-field name="email_baru" type="email" v="required|email" :label="__('Email baru')" placeholder="nama@gmail.com" />
             <button class="{{ $btn }}">{{ __('Kirim kode ke email baru') }}</button>
         </form>
 
         <form x-show="kode" x-cloak method="POST" action="{{ route('profile.email.konfirmasi') }}" novalidate class="mt-5 space-y-3 border-t border-slate-100 pt-5">
             @csrf
-            <x-field name="kode_email" :label="__('Kode verifikasi')" inputmode="numeric" maxlength="6" autocomplete="one-time-code" placeholder="123456" :hint="__('Masukkan 6 angka dari email.')" />
+            <x-field name="kode_email" v="required|digits=6" :label="__('Kode verifikasi')" inputmode="numeric" maxlength="6" autocomplete="one-time-code" placeholder="123456" :hint="__('Masukkan 6 angka dari email.')" />
             <button class="rounded-xl bg-teal-700 px-5 py-2.5 text-sm font-bold text-white hover:bg-teal-800">{{ __('Konfirmasi email') }}</button>
         </form>
     </section>
@@ -128,15 +128,15 @@
         <div class="mt-4 grid gap-6 md:grid-cols-2">
             <form method="POST" action="{{ route('profile.sandi.kode') }}" novalidate class="space-y-3">
                 @csrf
-                <x-field name="current_password" type="password" :label="__('Kata sandi saat ini')" autocomplete="current-password" />
-                <x-field name="password" type="password" :label="__('Kata sandi baru')" autocomplete="new-password" :hint="__('Minimal 8 karakter.')" />
-                <x-field name="password_confirmation" type="password" :label="__('Ulangi kata sandi baru')" autocomplete="new-password" />
+                <x-field name="current_password" type="password" v="required" :label="__('Kata sandi saat ini')" autocomplete="current-password" />
+                <x-field name="password" type="password" v="required|password" :label="__('Kata sandi baru')" autocomplete="new-password" :hint="__('Minimal 8 karakter, kombinasi huruf dan angka.')" />
+                <x-field name="password_confirmation" type="password" v="required|match=password" :label="__('Ulangi kata sandi baru')" autocomplete="new-password" />
                 <button class="{{ $btn }}">{{ __('Kirim kode konfirmasi') }}</button>
             </form>
 
             <form x-show="kode" x-cloak method="POST" action="{{ route('profile.sandi.konfirmasi') }}" novalidate class="space-y-3 md:border-l md:border-slate-100 md:pl-6">
                 @csrf
-                <x-field name="kode_sandi" :label="__('Kode verifikasi')" inputmode="numeric" maxlength="6" autocomplete="one-time-code" placeholder="123456" :hint="__('Masukkan 6 angka dari email.')" />
+                <x-field name="kode_sandi" v="required|digits=6" :label="__('Kode verifikasi')" inputmode="numeric" maxlength="6" autocomplete="one-time-code" placeholder="123456" :hint="__('Masukkan 6 angka dari email.')" />
                 <button class="rounded-xl bg-teal-700 px-5 py-2.5 text-sm font-bold text-white hover:bg-teal-800">{{ __('Konfirmasi kata sandi') }}</button>
             </form>
         </div>
@@ -154,7 +154,7 @@
         <form x-show="buka" x-cloak method="POST" action="{{ route('profile.destroy') }}" novalidate class="mt-4 max-w-sm space-y-3">
             @csrf
             @method('DELETE')
-            <x-field name="password_hapus" type="password" :label="__('Kata sandi untuk konfirmasi')" autocomplete="current-password" />
+            <x-field name="password_hapus" type="password" v="required" :label="__('Kata sandi untuk konfirmasi')" autocomplete="current-password" />
             <button class="rounded-xl bg-red-600 px-5 py-2.5 text-sm font-bold text-white hover:bg-red-700">{{ __('Ya, hapus akun saya') }}</button>
         </form>
     </section>

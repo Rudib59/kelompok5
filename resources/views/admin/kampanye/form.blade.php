@@ -11,14 +11,14 @@
     <h1 class="mt-2 text-3xl font-extrabold">{{ $kampanye->exists ? __('Ubah Kampanye') : __('Tambah Kampanye') }}</h1>
 
     <form method="POST" enctype="multipart/form-data" novalidate
-          x-data="{ target: {{ (int) old('target_dana', $kampanye->target_dana) }}, preview: @js($kampanye->gambar_url) }"
+          x-data="{ target: '{{ (int) old('target_dana', $kampanye->target_dana) ?: '' }}', preview: @js($kampanye->gambar_url) }"
           action="{{ $kampanye->exists ? route('admin.kampanye.update', $kampanye) : route('admin.kampanye.store') }}"
           class="mt-6 grid gap-5 rounded-2xl border border-slate-200 bg-white p-6 shadow-sm">
         @csrf
         @if ($kampanye->exists) @method('PUT') @endif
 
         <label class="text-sm font-semibold">{{ __('Kategori') }}
-            <select name="kategori_id" class="{{ $input('kategori_id') }}">
+            <select name="kategori_id" required class="{{ $input('kategori_id') }}">
                 @foreach ($kategoris as $kat)
                     <option value="{{ $kat->id }}" @selected(old('kategori_id', $kampanye->kategori_id) == $kat->id)>{{ $kat->nama_tampil }}</option>
                 @endforeach
@@ -26,41 +26,33 @@
             {!! $galat('kategori_id') !!}
         </label>
 
-        <div class="grid gap-5 sm:grid-cols-2">
-            <label class="text-sm font-semibold">{{ __('Judul (Indonesia)') }}
-                <input name="judul" value="{{ old('judul', $kampanye->judul) }}" class="{{ $input('judul') }}">
+        <div class="grid gap-5">
+            <label class="text-sm font-semibold">{{ __('Judul') }}
+                <input name="judul" required minlength="3" maxlength="150" value="{{ old('judul', $kampanye->judul) }}" class="{{ $input('judul') }}">
                 {!! $galat('judul') !!}
-            </label>
-            <label class="text-sm font-semibold">{{ __('Judul (Inggris)') }}
-                <input name="judul_en" value="{{ old('judul_en', $kampanye->judul_en) }}" class="{{ $input('judul_en') }}">
-                {!! $galat('judul_en') !!}
             </label>
         </div>
 
         <div class="grid gap-5 sm:grid-cols-2">
             <label class="text-sm font-semibold">{{ __('Penggalang') }}
-                <input name="penggalang" value="{{ old('penggalang', $kampanye->penggalang ?: 'Tim GalangKita') }}" class="{{ $input('penggalang') }}">
+                <input name="penggalang" required minlength="3" maxlength="100" value="{{ old('penggalang', $kampanye->penggalang ?: 'Tim GalangKita') }}" class="{{ $input('penggalang') }}">
                 {!! $galat('penggalang') !!}
             </label>
             <label class="text-sm font-semibold">{{ __('Lokasi') }}
-                <input name="lokasi" value="{{ old('lokasi', $kampanye->lokasi) }}" class="{{ $input('lokasi') }}" placeholder="{{ __('Kabupaten, Provinsi') }}">
+                <input name="lokasi" maxlength="120" value="{{ old('lokasi', $kampanye->lokasi) }}" class="{{ $input('lokasi') }}" placeholder="{{ __('Kabupaten, Provinsi') }}">
                 {!! $galat('lokasi') !!}
             </label>
         </div>
 
-        <label class="text-sm font-semibold">{{ __('Deskripsi (Indonesia)') }}
-            <textarea name="deskripsi" rows="4" class="{{ $input('deskripsi') }}">{{ old('deskripsi', $kampanye->deskripsi) }}</textarea>
+        <label class="text-sm font-semibold">{{ __('Deskripsi') }}
+            <textarea name="deskripsi" rows="4" maxlength="5000" class="{{ $input('deskripsi') }}">{{ old('deskripsi', $kampanye->deskripsi) }}</textarea>
             {!! $galat('deskripsi') !!}
-        </label>
-        <label class="text-sm font-semibold">{{ __('Deskripsi (Inggris)') }}
-            <textarea name="deskripsi_en" rows="4" class="{{ $input('deskripsi_en') }}">{{ old('deskripsi_en', $kampanye->deskripsi_en) }}</textarea>
-            {!! $galat('deskripsi_en') !!}
         </label>
 
         <fieldset class="grid gap-5 rounded-xl bg-slate-50 p-4 sm:grid-cols-3">
             <legend class="px-1 text-sm font-extrabold">{{ __('Sumber informasi') }}</legend>
             <label class="text-sm font-semibold">{{ __('Nama sumber') }}
-                <input name="sumber_nama" value="{{ old('sumber_nama', $kampanye->sumber_nama) }}" class="{{ $input('sumber_nama') }}" placeholder="BNPB">
+                <input name="sumber_nama" maxlength="150" value="{{ old('sumber_nama', $kampanye->sumber_nama) }}" class="{{ $input('sumber_nama') }}" placeholder="BNPB">
                 {!! $galat('sumber_nama') !!}
             </label>
             <label class="text-sm font-semibold">{{ __('Tanggal laporan') }}
@@ -68,21 +60,18 @@
                 {!! $galat('sumber_tanggal') !!}
             </label>
             <label class="text-sm font-semibold">{{ __('Tautan sumber') }}
-                <input name="sumber_url" value="{{ old('sumber_url', $kampanye->sumber_url) }}" class="{{ $input('sumber_url') }}" placeholder="https://...">
+                <input name="sumber_url" data-v="url" maxlength="500" value="{{ old('sumber_url', $kampanye->sumber_url) }}" class="{{ $input('sumber_url') }}" placeholder="https://...">
                 {!! $galat('sumber_url') !!}
             </label>
         </fieldset>
 
         <div class="grid gap-5 sm:grid-cols-2">
             <label class="text-sm font-semibold">{{ __('Tahun mulai') }}
-                <input type="number" name="tahun_mulai" value="{{ old('tahun_mulai', $kampanye->tahun_mulai ?: date('Y')) }}" class="{{ $input('tahun_mulai') }}">
+                <input type="number" name="tahun_mulai" required data-v="int=2000,{{ date('Y') }}" value="{{ old('tahun_mulai', $kampanye->tahun_mulai ?: date('Y')) }}" class="{{ $input('tahun_mulai') }}">
                 {!! $galat('tahun_mulai') !!}
             </label>
-            <label class="text-sm font-semibold">{{ __('Target dana (Rp)') }}
-                <input type="number" name="target_dana" x-model.number="target" class="{{ $input('target_dana') }}">
-                <span class="text-xs font-normal text-slate-500" x-text="'= Rp ' + Number(target || 0).toLocaleString('{{ app()->getLocale() === 'en' ? 'en-US' : 'id-ID' }}')"></span>
-                {!! $galat('target_dana') !!}
-            </label>
+            <x-nominal name="target_dana" model="target" :label="__('Target dana (Rp)')" :value="$kampanye->target_dana" :input-class="$input('target_dana')" placeholder=""
+                       :min="config('galangkita.nominal.target_min')" :max="config('galangkita.nominal.target_maks')" />
         </div>
 
         <div>
@@ -93,7 +82,7 @@
                     <template x-if="!preview"><x-icon name="image" class="h-8 w-8" /></template>
                 </div>
                 <div class="space-y-2">
-                    <input type="file" name="gambar" accept="image/png,image/jpeg,image/webp"
+                    <input type="file" name="gambar" data-v="file=3072;jpg,jpeg,png,webp" accept="image/png,image/jpeg,image/webp"
                            x-on:change="const f = $event.target.files[0]; if (f) preview = URL.createObjectURL(f)"
                            class="block text-sm file:mr-3 file:rounded-lg file:border-0 file:bg-teal-50 file:px-4 file:py-2 file:text-sm file:font-bold file:text-teal-700 hover:file:bg-teal-100">
                     <p class="text-xs text-slate-500">{{ __('JPG, PNG, atau WEBP. Maksimal 3 MB. Pakai foto yang Anda punya hak pakainya.') }}</p>
@@ -107,7 +96,7 @@
 
         <div class="flex justify-end gap-2">
             <a href="{{ route('admin.kampanye.index') }}" class="rounded-xl border border-slate-200 px-5 py-2.5 text-sm font-semibold hover:bg-slate-50">{{ __('Batal') }}</a>
-            <button class="rounded-xl bg-teal-700 px-6 py-2.5 text-sm font-bold text-white hover:bg-teal-800">{{ __('Simpan') }}</button>
+            <button type="submit" class="rounded-xl bg-teal-700 px-6 py-2.5 text-sm font-bold text-white hover:bg-teal-800">{{ __('Simpan') }}</button>
         </div>
     </form>
 </div>
