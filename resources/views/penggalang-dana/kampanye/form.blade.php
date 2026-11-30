@@ -116,8 +116,8 @@
                 <div>
                     <label for="tahun_mulai" class="mb-2 block text-sm font-bold text-stone-700">{{ __('Tahun Mulai') }}<span class="text-red-500">*</span>
                     </label>
-                    <input id="tahun_mulai" name="tahun_mulai" type="number"
-                           min="2000" max="{{ date('Y') }}" required
+                    <input id="tahun_mulai" name="tahun_mulai" type="number" data-v="int=2000,{{ date('Y') }}"
+                           required
                            value="{{ old('tahun_mulai', $kampanye->tahun_mulai ?? date('Y')) }}"
                            class="w-full rounded-xl border border-stone-300 px-4 py-3 text-sm focus:border-teal-600 focus:outline-none focus:ring-2 focus:ring-teal-100">
                     @error('tahun_mulai')
@@ -126,16 +126,8 @@
                 </div>
 
                 <div>
-                    <label for="target_dana" class="mb-2 block text-sm font-bold text-stone-700">{{ __('Target Dana (Rupiah)') }}<span class="text-red-500">*</span>
-                    </label>
-                    <input id="target_dana" name="target_dana" type="number"
-                           min="100000" required
-                           value="{{ old('target_dana', $kampanye->target_dana) }}"
-                           placeholder="{{ __('Contoh: 10000000') }}"
-                           class="w-full rounded-xl border border-stone-300 px-4 py-3 text-sm focus:border-teal-600 focus:outline-none focus:ring-2 focus:ring-teal-100">
-                    @error('target_dana')
-                        <p class="mt-1 text-sm text-red-600">{{ $message }}</p>
-                    @enderror
+                    <x-nominal name="target_dana" :label="__('Target Dana (Rupiah)')" :value="$kampanye->target_dana"
+                               :min="config('galangkita.nominal.target_min')" :max="config('galangkita.nominal.target_maks')" />
                 </div>
             </div>
 
@@ -157,7 +149,7 @@
 
                     <div>
                         <label for="sumber_url" class="mb-2 block text-sm font-bold text-stone-700">{{ __('URL Sumber') }}</label>
-                        <input id="sumber_url" name="sumber_url" type="url" maxlength="500"
+                        <input id="sumber_url" name="sumber_url" type="url" data-v="url" maxlength="500"
                                value="{{ old('sumber_url', $kampanye->sumber_url) }}"
                                placeholder="https://contoh.com"
                                class="w-full rounded-xl border border-stone-300 px-4 py-3 text-sm focus:border-teal-600 focus:outline-none focus:ring-2 focus:ring-teal-100">
@@ -193,7 +185,7 @@
                     </div>
                 @endif
 
-                <input id="gambar" name="gambar" type="file"
+                <input id="gambar" name="gambar" type="file" data-v="file=3072;jpg,jpeg,png,webp"
                        accept=".jpg,.jpeg,.png,.webp"
                        class="w-full rounded-xl border border-stone-300 px-4 py-3 text-sm file:mr-4 file:rounded-lg file:border-0 file:bg-teal-50 file:px-4 file:py-2 file:font-semibold file:text-teal-700">
                 <p class="mt-2 text-xs text-stone-500">{{ __('Format JPG, JPEG, PNG, atau WEBP. Maksimal ukuran 3 MB.') }}</p>

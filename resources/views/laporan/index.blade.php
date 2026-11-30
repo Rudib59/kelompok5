@@ -14,7 +14,7 @@
 
 @php $maks = max(1, (int) $rekap->max('total')); @endphp
 <div class="mt-6 grid gap-4 sm:grid-cols-2">
-    <x-stat label="Total dana terverifikasi" :nilai="'Rp ' . number_format($rekap->sum('total'), 0, ',', '.')" ikon="wallet" />
+    <x-stat label="Total dana terverifikasi" :nilai="\App\Support\Rupiah::format($rekap->sum('total'))" ikon="wallet" />
     <x-stat label="Jumlah donasi terverifikasi" :nilai="$rekap->sum('jumlah')" ikon="receipt" warna="bg-sky-50 text-sky-700" />
 </div>
 
@@ -25,7 +25,7 @@
             <li>
                 <div class="flex flex-wrap justify-between gap-2 text-sm">
                     <span class="font-semibold">{{ app()->getLocale() === 'en' && $r->judul_en ? $r->judul_en : $r->judul }}</span>
-                    <span class="text-slate-500">{{ $r->jumlah }} donasi &middot; <span class="font-extrabold text-slate-900">Rp {{ number_format($r->total, 0, ',', '.') }}</span></span>
+                    <span class="text-slate-500">{{ $r->jumlah }} donasi &middot; <span class="font-extrabold text-slate-900">{{ \App\Support\Rupiah::format($r->total) }}</span></span>
                 </div>
                 <div class="mt-1.5 h-2.5 rounded-full bg-slate-100"><div class="h-2.5 rounded-full bg-gradient-to-r from-teal-500 to-emerald-400" style="width: {{ $r->total / $maks * 100 }}%"></div></div>
             </li>

@@ -8,7 +8,7 @@
 <div class="mt-6 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
     <x-stat label="Pengguna" :nilai="$jumlahUser" ikon="users" warna="bg-sky-50 text-sky-700" />
     <x-stat label="Kampanye" :nilai="$jumlahKampanye" ikon="megaphone" warna="bg-violet-50 text-violet-700" />
-    <x-stat label="Dana terverifikasi" :nilai="'Rp ' . number_format($totalTerverifikasi, 0, ',', '.')" ikon="wallet" />
+    <x-stat label="Dana terverifikasi" :nilai="\App\Support\Rupiah::format($totalTerverifikasi)" ikon="wallet" />
     <x-stat label="Menunggu verifikasi" :nilai="$menunggu" ikon="clock" warna="bg-teal-50 text-teal-700" />
 </div>
 
@@ -27,7 +27,7 @@
                         <p class="truncate text-xs text-slate-500">{{ $d->kampanye->judul_tampil }}</p>
                     </div>
                     <div class="text-right">
-                        <p class="font-extrabold">Rp {{ number_format($d->nominal, 0, ',', '.') }}</p>
+                        <p class="font-extrabold">{{ \App\Support\Rupiah::format($d->nominal) }}</p>
                         <x-status-badge :terverifikasi="(bool) $d->tanggal_verifikasi" />
                     </div>
                 </li>

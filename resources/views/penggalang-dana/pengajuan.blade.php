@@ -83,6 +83,7 @@
                         type="text"
                         id="nik"
                         name="nik"
+                        data-v="digits=16"
                         value="{{ old('nik') }}"
                         required
                         inputmode="numeric"
@@ -104,6 +105,7 @@
                         type="file"
                         id="foto_ktp"
                         name="foto_ktp"
+                        data-v="file=3072;jpg,jpeg,png"
                         accept=".jpg,.jpeg,.png,image/jpeg,image/png"
                         required
                         class="w-full rounded-xl border border-gray-300 p-3 text-sm text-gray-700 file:mr-4 file:rounded-lg file:border-0 file:bg-teal-50 file:px-4 file:py-2 file:font-semibold file:text-teal-700 hover:file:bg-teal-100"
@@ -120,6 +122,7 @@
                         type="tel"
                         id="no_whatsapp"
                         name="no_whatsapp"
+                        data-v="phone"
                         value="{{ old('no_whatsapp') }}"
                         required
                         inputmode="numeric"

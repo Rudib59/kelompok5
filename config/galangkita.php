@@ -15,5 +15,13 @@ return [
         'maks_percobaan' => 5,
     ],
 
+    // Batas nominal (rupiah). Dipakai bersama oleh validasi server dan validasi klien.
+    'nominal' => [
+        'donasi_min' => 10000,
+        'donasi_maks' => 100000000,
+        'target_min' => 100000,
+        'target_maks' => 10000000000,
+    ],
+
     'kontak_email' => env('CONTACT_EMAIL', env('MAIL_FROM_ADDRESS', 'halo@galangkita.test')),
 ];

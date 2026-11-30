@@ -58,21 +58,20 @@
         <input type="hidden" id="kampanye-id">
         <div class="mt-4 grid gap-3">
             <label class="text-sm font-semibold">{{ __('Kategori') }}
-                <select id="kategori_id" class="mt-1 w-full rounded-xl border border-slate-200 p-2.5"></select>
+                <select id="kategori_id" required class="mt-1 w-full rounded-xl border border-slate-200 p-2.5"></select>
             </label>
             <label class="text-sm font-semibold">{{ __('Judul') }}
-                <input id="judul" class="mt-1 w-full rounded-xl border border-slate-200 p-2.5" placeholder="{{ __('Judul kampanye') }}">
+                <input id="judul" required minlength="3" maxlength="150" class="mt-1 w-full rounded-xl border border-slate-200 p-2.5" placeholder="{{ __('Judul kampanye') }}">
             </label>
             <label class="text-sm font-semibold">{{ __('Penggalang') }}
-                <input id="penggalang" class="mt-1 w-full rounded-xl border border-slate-200 p-2.5" placeholder="{{ __('Nama yayasan / komunitas') }}">
+                <input id="penggalang" required minlength="3" maxlength="100" class="mt-1 w-full rounded-xl border border-slate-200 p-2.5" placeholder="{{ __('Nama yayasan / komunitas') }}">
             </label>
             <div class="grid grid-cols-2 gap-3">
                 <label class="text-sm font-semibold">{{ __('Tahun mulai') }}
-                    <input id="tahun_mulai" type="number" class="mt-1 w-full rounded-xl border border-slate-200 p-2.5" placeholder="2026">
+                    <input id="tahun_mulai" type="number" required data-v="int=2000,{{ date('Y') }}" class="mt-1 w-full rounded-xl border border-slate-200 p-2.5" placeholder="2026">
                 </label>
-                <label class="text-sm font-semibold">{{ __('Target dana (Rp)') }}
-                    <input id="target_dana" type="number" class="mt-1 w-full rounded-xl border border-slate-200 p-2.5" placeholder="25000000">
-                </label>
+                <x-nominal name="target_dana" :label="__('Target dana (Rp)')" :preview="false"
+                           :min="config('galangkita.nominal.target_min')" :max="config('galangkita.nominal.target_maks')" />
             </div>
             <p id="galat-form" class="hidden rounded-lg bg-red-50 p-3 text-sm font-semibold text-red-700"></p>
         </div>
@@ -121,7 +120,7 @@
     const state = { cari: (new URLSearchParams(location.search).get('q') || '').trim(), kategori: new URLSearchParams(location.search).get('kategori') || '', page: 1, mode: localStorage.getItem('gk-mode') || 'kartu' };
     const daftar = new Map();
     const $ = (id) => document.getElementById(id);
-    const rupiah = (n) => 'Rp ' + Number(n).toLocaleString(LOCALE);
+    const rupiah = (n) => window.GK.rp(n);
     const el = (tag, cls = '', teks = '') => { const e = document.createElement(tag); if (cls) e.className = cls; if (teks !== '') e.textContent = teks; return e; };
     const ukuranHalaman = 10;
 
@@ -289,7 +288,7 @@
     if (BISA_KELOLA) {
         const dlg = $('dlg-form');
 
-        $('btn-tambah').onclick = () => { $('form-kampanye').reset(); $('kampanye-id').value = ''; $('judul-form').textContent = T.tambah; $('galat-form').classList.add('hidden'); dlg.showModal(); };
+        $('btn-tambah').onclick = () => { $('form-kampanye').reset(); $('target_dana').dispatchEvent(new Event('input', { bubbles: true })); window.GK.reset($('form-kampanye')); $('kampanye-id').value = ''; $('judul-form').textContent = T.tambah; $('galat-form').classList.add('hidden'); dlg.showModal(); };
         $('btn-batal').onclick = () => dlg.close();
 
         window.bukaForm = (id) => {
@@ -300,6 +299,8 @@
             $('penggalang').value = k.penggalang;
             $('tahun_mulai').value = k.tahun;       // atribut API "tahun" -> kolom tahun_mulai
             $('target_dana').value = k.target;      // atribut API "target" -> kolom target_dana
+            $('target_dana').dispatchEvent(new Event('input', { bubbles: true }));
+            window.GK.reset($('form-kampanye'));
             $('judul-form').textContent = T.ubahJudul;
             $('galat-form').classList.add('hidden');
             dlg.showModal();
@@ -312,8 +313,7 @@
                 kategori_id: $('kategori_id').value, judul: $('judul').value, penggalang: $('penggalang').value,
                 tahun_mulai: $('tahun_mulai').value, target_dana: $('target_dana').value,
             };
-            const tombol = $('btn-simpan');
-            tombol.disabled = true;
+            $('btn-simpan').disabled = true;
             try {
                 const res = await fetch(id ? `${API}/${id}` : API, { method: id ? 'PUT' : 'POST', headers: HEADERS, body: JSON.stringify(payload) });
                 const json = await res.json().catch(() => ({}));
@@ -334,7 +334,7 @@
                 g.textContent = err.message || T.apiMati;
                 g.classList.remove('hidden');
             } finally {
-                tombol.disabled = false;
+                window.GK.revalidate($('form-kampanye'));   // tombol aktif lagi hanya bila isian masih valid
             }
         });
     }

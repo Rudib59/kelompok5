@@ -21,7 +21,7 @@
             <li class="flex flex-wrap items-center gap-3 py-3">
                 <span class="grid h-10 w-10 shrink-0 place-items-center rounded-full bg-teal-100 font-bold text-teal-700">{{ strtoupper(mb_substr($d->donatur->nama, 0, 1)) }}</span>
                 <div class="min-w-0 flex-1">
-                    <p class="truncate font-semibold">{{ $d->donatur->nama }} <span class="font-normal text-slate-500">&middot; Rp {{ number_format($d->nominal, 0, ',', '.') }}</span></p>
+                    <p class="truncate font-semibold">{{ $d->donatur->nama }} <span class="font-normal text-slate-500">&middot; {{ \App\Support\Rupiah::format($d->nominal) }}</span></p>
                     <p class="truncate text-xs text-slate-500">{{ $d->kampanye->judul_tampil }}</p>
                 </div>
                 <a href="{{ route('donasi.show', $d->id) }}" class="text-sm font-semibold text-slate-600 hover:underline">{{ __('Detail') }}</a>
