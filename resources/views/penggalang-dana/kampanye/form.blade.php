@@ -58,17 +58,6 @@
             </div>
 
             <div>
-                <label for="judul_en" class="mb-2 block text-sm font-bold text-stone-700">{{ __('Judul Kampanye (Bahasa Inggris)') }}</label>
-                <input id="judul_en" name="judul_en" type="text" maxlength="150"
-                       value="{{ old('judul_en', $kampanye->judul_en) }}"
-                       placeholder="{{ __('Campaign title in English') }}"
-                       class="w-full rounded-xl border border-stone-300 px-4 py-3 text-sm focus:border-teal-600 focus:outline-none focus:ring-2 focus:ring-teal-100">
-                @error('judul_en')
-                    <p class="mt-1 text-sm text-red-600">{{ $message }}</p>
-                @enderror
-            </div>
-
-            <div>
                 <label for="lokasi" class="mb-2 block text-sm font-bold text-stone-700">{{ __('Lokasi') }}</label>
                 <input id="lokasi" name="lokasi" type="text" maxlength="120"
                        value="{{ old('lokasi', $kampanye->lokasi) }}"
@@ -102,16 +91,6 @@
                 @enderror
             </div>
 
-            <div>
-                <label for="deskripsi_en" class="mb-2 block text-sm font-bold text-stone-700">{{ __('Deskripsi Kampanye (Bahasa Inggris)') }}</label>
-                <textarea id="deskripsi_en" name="deskripsi_en" rows="5" maxlength="5000"
-                          placeholder="{{ __('Campaign description in English') }}"
-                          class="w-full rounded-xl border border-stone-300 px-4 py-3 text-sm focus:border-teal-600 focus:outline-none focus:ring-2 focus:ring-teal-100">{{ old('deskripsi_en', $kampanye->deskripsi_en) }}</textarea>
-                @error('deskripsi_en')
-                    <p class="mt-1 text-sm text-red-600">{{ $message }}</p>
-                @enderror
-            </div>
-
             <div class="grid gap-5 sm:grid-cols-2">
                 <div>
                     <label for="tahun_mulai" class="mb-2 block text-sm font-bold text-stone-700">{{ __('Tahun Mulai') }}<span class="text-red-500">*</span>
@@ -126,7 +105,9 @@
                 </div>
 
                 <div>
-                    <x-nominal name="target_dana" :label="__('Target Dana (Rupiah)')" :value="$kampanye->target_dana"
+                    <x-nominal name="target_dana" :label="__('Target Dana (Rupiah)')" :bintang="true" :value="$kampanye->target_dana"
+                               label-class="mb-2 block text-sm font-bold text-stone-700" box-class="" :preview="false" :placeholder="__('Contoh: 10000000')"
+                               input-class="w-full rounded-xl border border-stone-300 px-4 py-3 text-sm focus:border-teal-600 focus:outline-none focus:ring-2 focus:ring-teal-100"
                                :min="config('galangkita.nominal.target_min')" :max="config('galangkita.nominal.target_maks')" />
                 </div>
             </div>

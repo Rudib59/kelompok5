@@ -26,14 +26,10 @@
             {!! $galat('kategori_id') !!}
         </label>
 
-        <div class="grid gap-5 sm:grid-cols-2">
-            <label class="text-sm font-semibold">{{ __('Judul (Indonesia)') }}
+        <div class="grid gap-5">
+            <label class="text-sm font-semibold">{{ __('Judul') }}
                 <input name="judul" required minlength="3" maxlength="150" value="{{ old('judul', $kampanye->judul) }}" class="{{ $input('judul') }}">
                 {!! $galat('judul') !!}
-            </label>
-            <label class="text-sm font-semibold">{{ __('Judul (Inggris)') }}
-                <input name="judul_en" maxlength="150" value="{{ old('judul_en', $kampanye->judul_en) }}" class="{{ $input('judul_en') }}">
-                {!! $galat('judul_en') !!}
             </label>
         </div>
 
@@ -48,13 +44,9 @@
             </label>
         </div>
 
-        <label class="text-sm font-semibold">{{ __('Deskripsi (Indonesia)') }}
+        <label class="text-sm font-semibold">{{ __('Deskripsi') }}
             <textarea name="deskripsi" rows="4" maxlength="5000" class="{{ $input('deskripsi') }}">{{ old('deskripsi', $kampanye->deskripsi) }}</textarea>
             {!! $galat('deskripsi') !!}
-        </label>
-        <label class="text-sm font-semibold">{{ __('Deskripsi (Inggris)') }}
-            <textarea name="deskripsi_en" rows="4" maxlength="5000" class="{{ $input('deskripsi_en') }}">{{ old('deskripsi_en', $kampanye->deskripsi_en) }}</textarea>
-            {!! $galat('deskripsi_en') !!}
         </label>
 
         <fieldset class="grid gap-5 rounded-xl bg-slate-50 p-4 sm:grid-cols-3">
@@ -78,7 +70,7 @@
                 <input type="number" name="tahun_mulai" required data-v="int=2000,{{ date('Y') }}" value="{{ old('tahun_mulai', $kampanye->tahun_mulai ?: date('Y')) }}" class="{{ $input('tahun_mulai') }}">
                 {!! $galat('tahun_mulai') !!}
             </label>
-            <x-nominal name="target_dana" model="target" :label="__('Target dana (Rp)')" :value="$kampanye->target_dana"
+            <x-nominal name="target_dana" model="target" :label="__('Target dana (Rp)')" :value="$kampanye->target_dana" :input-class="$input('target_dana')" placeholder=""
                        :min="config('galangkita.nominal.target_min')" :max="config('galangkita.nominal.target_maks')" />
         </div>
 

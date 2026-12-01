@@ -209,7 +209,6 @@
     "Nominal donasi wajib diisi.": "Donation amount is required.",
     "Nominal harus berupa angka bulat.": "The amount must be a whole number.",
     "Nominal lainnya (Rp)": "Other amount (IDR)",
-    "Pelajari lebih lanjut": "Learn more",
     "Penggalang": "Fundraiser",
     "Pengguna": "User",
     "Pengguna & Role": "Users & Roles",
@@ -565,5 +564,7 @@
     "ui.buka_menu": "Open menu",
     "ui.tutup_menu": "Close menu",
     "ui.cari_kampanye": "Search campaigns...",
-    "Minimal 8 karakter, kombinasi huruf dan angka.": "At least 8 characters, combining letters and numbers."
+    "Minimal 8 karakter, kombinasi huruf dan angka.": "At least 8 characters, combining letters and numbers.",
+    "Deskripsi": "Description",
+    "Pelajari lebih lanjut": "Learn more"
 }

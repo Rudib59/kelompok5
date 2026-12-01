@@ -70,7 +70,7 @@
                 <label class="text-sm font-semibold">{{ __('Tahun mulai') }}
                     <input id="tahun_mulai" type="number" required data-v="int=2000,{{ date('Y') }}" class="mt-1 w-full rounded-xl border border-slate-200 p-2.5" placeholder="2026">
                 </label>
-                <x-nominal name="target_dana" :label="__('Target dana (Rp)')" :preview="false"
+                <x-nominal name="target_dana" :label="__('Target dana (Rp)')" :preview="false" label-class="text-sm font-semibold" placeholder="25000000" input-class="w-full rounded-xl border border-slate-200 p-2.5"
                            :min="config('galangkita.nominal.target_min')" :max="config('galangkita.nominal.target_maks')" />
             </div>
             <p id="galat-form" class="hidden rounded-lg bg-red-50 p-3 text-sm font-semibold text-red-700"></p>

@@ -121,12 +121,12 @@
                 @foreach ([25000, 50000, 100000, 250000, 500000, 1000000] as $n)
                     <button type="button" x-on:click="nominal = '{{ $n }}'; $nextTick(() => window.GK.revalidate($el.closest('form')))"
                             :class="Number(nominal) === {{ $n }} ? 'border-teal-700 bg-teal-50 text-teal-700' : 'border-slate-200 hover:bg-slate-50'"
-                            class="rounded-xl border px-1 py-2 text-xs font-bold sm:text-sm">{{ \App\Support\Rupiah::format($n) }}</button>
+                            class="rounded-xl border px-2 py-2 text-sm font-bold">{{ $n >= 1000000 ? '1 ' . __('jt') : number_format($n / 1000, 0) . 'rb' }}</button>
                 @endforeach
             </div>
 
             <div class="mt-4">
-                <x-nominal name="nominal" model="nominal" :label="__('Nominal lainnya (Rp)')" large
+                <x-nominal name="nominal" model="nominal" :label="__('Nominal lainnya (Rp)')" large :preview="false" placeholder=""
                            :min="config('galangkita.nominal.donasi_min')" :max="config('galangkita.nominal.donasi_maks')" />
                 <p class="mt-1 text-xs text-slate-500">{{ __('ui.nominal_minmaks', ['min' => \App\Support\Rupiah::format(config('galangkita.nominal.donasi_min')), 'max' => \App\Support\Rupiah::format(config('galangkita.nominal.donasi_maks'))]) }}</p>
             </div>

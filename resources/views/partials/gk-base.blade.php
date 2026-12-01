@@ -52,33 +52,11 @@
         img { filter: brightness(.92); }
     }
 
-    /* ---------- Navbar: motion + penanda menu aktif hanya lewat teks ---------- */
-    .gk-header { background: var(--gk-nav); view-transition-name: gk-header; animation: gk-nav-in .55s cubic-bezier(.2,.8,.2,1) both; }
-    @keyframes gk-nav-in { from { opacity: 0; transform: translateY(-14px); } to { opacity: 1; transform: none; } }
-    .gk-nav-link { position: relative; display: inline-flex; align-items: center; white-space: nowrap; padding: .5rem .125rem; font-size: .875rem; font-weight: 600; line-height: 1.25rem; color: #57534e; transition: color .25s ease, transform .25s ease; }
-    .gk-nav-link:hover { color: #0f766e; transform: translateY(-1px); }
-    .gk-nav-link::after { content: ''; position: absolute; left: 0; right: 0; bottom: .15rem; height: 2px; border-radius: 2px; background: currentColor; transform: scaleX(0); transform-origin: left center; transition: transform .35s cubic-bezier(.2,.8,.2,1); }
-    .gk-nav-link:hover::after { transform: scaleX(.45); }
-    .gk-nav-link[aria-current="page"] { color: #0f766e; }
-    .gk-nav-link[aria-current="page"]::after { transform: scaleX(1); view-transition-name: gk-nav-underline; }
-    .gk-nav-link:focus-visible { outline: 2px solid #14b8a6; outline-offset: 2px; border-radius: 4px; }
-    ::view-transition-group(gk-nav-underline) { animation-duration: .45s; animation-timing-function: cubic-bezier(.2,.8,.2,1); }
-    .gk-nav-list { display: flex; flex-wrap: wrap; align-items: center; column-gap: 1.25rem; row-gap: 0; min-width: 0; }
-    .gk-nav-drawer .gk-nav-link { align-self: flex-start; }
-    .gk-nav-drawer { animation: gk-drawer-in .3s cubic-bezier(.2,.8,.2,1) both; }
-    @keyframes gk-drawer-in { from { opacity: 0; transform: translateY(-8px); } to { opacity: 1; transform: none; } }
-    @media (prefers-color-scheme: dark) {
-        .gk-nav-link { color: #a9b8b6; }
-        .gk-nav-link:hover, .gk-nav-link[aria-current="page"] { color: #5eead4; }
-    }
-    @media (prefers-reduced-motion: reduce) {
-        .gk-header, .gk-nav-drawer { animation: none; }
-        .gk-nav-link, .gk-nav-link::after { transition: none; }
-    }
 
     /* ---------- Validasi form ---------- */
     .gk-err { margin-top: .375rem; display: flex; align-items: flex-start; gap: .375rem; font-size: .75rem; font-weight: 600; line-height: 1.1rem; color: #dc2626; animation: gk-err-in .2s ease both; }
     .gk-err::before { content: '!'; flex: none; display: grid; place-items: center; width: .95rem; height: .95rem; margin-top: .05rem; border-radius: 9999px; background: currentColor; color: #fff; font-size: .65rem; font-weight: 800; }
+    .gk-err[hidden], [data-gk-hidden] { display: none !important; }
     .gk-err > span { min-width: 0; }
     @keyframes gk-err-in { from { opacity: 0; transform: translateY(-3px); } to { opacity: 1; transform: none; } }
     [data-gk-invalid="true"] { border-color: #f87171 !important; }

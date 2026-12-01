@@ -209,7 +209,6 @@
     "Nominal donasi wajib diisi.": "Nominal donasi wajib diisi.",
     "Nominal harus berupa angka bulat.": "Nominal harus berupa angka bulat.",
     "Nominal lainnya (Rp)": "Nominal lainnya (Rp)",
-    "Pelajari lebih lanjut": "Pelajari lebih lanjut",
     "Penggalang": "Penggalang",
     "Pengguna": "Pengguna",
     "Pengguna & Role": "Pengguna & Role",
@@ -565,5 +564,7 @@
     "ui.buka_menu": "Buka menu",
     "ui.tutup_menu": "Tutup menu",
     "ui.cari_kampanye": "Cari kampanye...",
-    "Minimal 8 karakter, kombinasi huruf dan angka.": "Minimal 8 karakter, kombinasi huruf dan angka."
+    "Minimal 8 karakter, kombinasi huruf dan angka.": "Minimal 8 karakter, kombinasi huruf dan angka.",
+    "Deskripsi": "Deskripsi",
+    "Pelajari lebih lanjut": "Pelajari lebih lanjut"
 }

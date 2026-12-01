@@ -1,4 +1,5 @@
-@props(['name' => 'nominal', 'label', 'min', 'max', 'value' => null, 'model' => null, 'large' => false, 'preview' => true])
+@props(['name' => 'nominal', 'label', 'min', 'max', 'value' => null, 'model' => null, 'large' => false, 'preview' => true,
+        'labelClass' => 'block text-sm font-semibold', 'inputClass' => null, 'boxClass' => 'mt-1', 'placeholder' => null, 'bintang' => false])
 {{--
     Kolom nominal: teks angka (bukan type=number, jadi tidak ada kontrol gulir naik/turun).
     Tombol/ikon "x" mengosongkan isian. Pratinjau mengikuti format bahasa aktif (Rp1.000.000 / Rp1,000,000).
@@ -8,17 +9,19 @@
     $galat = $errors->first($name);
     $nilai = old($name, $value);
     $m = $model ?: 'v';
+    $dasar = $inputClass ?? ('w-full rounded-xl border p-3 focus:outline-none focus:ring-2 ' . ($large ? 'text-lg font-extrabold ' : 'text-sm ') . 'border-slate-200 focus:border-teal-500 focus:ring-teal-200');
+    $kelasInput = trim($dasar . ' pr-11' . ($galat ? ' !border-red-400' : ''));
 @endphp
 <div data-gk-field class="block"
      x-data="{ bhs: window.GK.locale @unless($model), v: @js((string) ($nilai ?? '')) @endunless }"
      x-on:gk-locale.window="bhs = window.GK.locale">
-    <label for="{{ $name }}" class="block text-sm font-semibold">{{ $label }}</label>
-    <div class="relative mt-1">
+    <label for="{{ $name }}" class="{{ $labelClass }}">{{ $label }}@if($bintang)<span class="text-red-500">*</span>@endif</label>
+    <div class="relative {{ $boxClass }}">
         <input x-ref="isi" id="{{ $name }}" name="{{ $name }}" type="text" inputmode="numeric" autocomplete="off"
                data-gk-nominal data-v="required|nominal" data-min="{{ $min }}" data-max="{{ $max }}"
-               placeholder="{{ __('ui.nominal_placeholder') }}"
+               placeholder="{{ $placeholder ?? __('ui.nominal_placeholder') }}"
                x-model="{{ $m }}" @unless($model) value="{{ $nilai }}" @endunless
-               {{ $attributes->merge(['class' => 'w-full rounded-xl border p-3 pr-11 focus:outline-none focus:ring-2 ' . ($large ? 'text-lg font-extrabold ' : 'text-sm ') . ($galat ? 'border-red-400 focus:ring-red-200' : 'border-slate-200 focus:border-teal-500 focus:ring-teal-200')]) }}
+               {{ $attributes->merge(['class' => $kelasInput]) }}
                @if($galat) aria-invalid="true" aria-describedby="{{ $name }}-galat" @endif>
         <button type="button" data-gk-keep x-show="String({{ $m }} ?? '') !== ''" x-cloak x-on:click="{{ $m }} = ''; $nextTick(() => { window.GK.revalidate($refs.isi.form); $refs.isi.focus(); })"
                 class="absolute inset-y-0 right-2 my-auto grid h-8 w-8 place-items-center rounded-full text-slate-400 hover:bg-slate-100 hover:text-slate-700 focus:outline-none focus-visible:ring-2 focus-visible:ring-teal-300"

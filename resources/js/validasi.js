@@ -151,7 +151,7 @@ function kotakGalat(el) {
 
 function sembunyikanGalatServer(el) {
     kotakGalat(el);
-    el._gkHost.querySelectorAll('p[role="alert"]:not(.gk-err), p[id$="-galat"]:not(.gk-err)').forEach((p) => { p.hidden = true; });
+    el._gkHost.querySelectorAll('p[role="alert"]:not(.gk-err), p[id$="-galat"]:not(.gk-err)').forEach((p) => { p.dataset.gkHidden = ''; });
 }
 
 function render(el) {
