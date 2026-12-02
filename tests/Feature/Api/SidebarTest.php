@@ -45,9 +45,25 @@ class SidebarTest extends TestCase
         $this->actingAs($donatur)->get(route('kampanye.index'))
             ->assertOk()
             ->assertSee('<aside', false)
-            ->assertSee(route('pengajuan-penggalang-dana.create'), false)
+            ->assertDontSee(route('pengajuan-penggalang-dana.create'), false)
             ->assertDontSee(route('admin.pengguna.index'), false)
             ->assertDontSee(route('laporan.index'), false);
+    }
+
+    public function test_penggalang_baru_belum_lengkap_diarahkan_saat_mengajukan_kampanye(): void
+    {
+        $user = User::factory()->create(['ingin_penggalang' => true])->assignRole('penggalang_dana');
+
+        $this->actingAs($user)->get(route('penggalang.kampanye.create'))
+            ->assertRedirect(route('pengajuan-penggalang-dana.create'));
+    }
+
+    public function test_donatur_biasa_tidak_bisa_membuka_form_pengajuan_penggalang(): void
+    {
+        $donatur = User::factory()->create()->assignRole('donatur');
+
+        $this->actingAs($donatur)->get(route('pengajuan-penggalang-dana.create'))
+            ->assertForbidden();
     }
 
     public function test_penggalang_tidak_melihat_menu_ajukan_jadi_penggalang(): void

@@ -1,38 +1,26 @@
 @extends('layouts.galangkita')
 
-@section('title', __('Pengajuan Penggalang Dana'))
+@section('title', __('Lengkapi Data Diri'))
 
 @section('content')
 <div class="max-w-3xl mx-auto px-4 py-10">
     <div class="bg-white rounded-2xl shadow-sm border border-gray-100 p-6 md:p-8">
         <div class="mb-6">
             <span class="text-sm font-semibold text-teal-700">GalangKita</span>
-            <h1 class="text-2xl font-bold text-gray-900 mt-2">{{ __('Jadilah Penggalang Dana') }}</h1>
-            <p class="text-gray-600 mt-2">{{ __('Lengkapi data diri untuk mengajukan diri sebagai Penggalang Dana di GalangKita.') }}</p>
+            <h1 class="text-2xl font-bold text-gray-900 mt-2">{{ __('Lengkapi Data Diri') }}</h1>
+            <p class="text-gray-600 mt-2">{{ __('Lengkapi data identitasmu agar akunmu diverifikasi dan kamu bisa mulai mengajukan kampanye penggalangan dana.') }}</p>
         </div>
-
-        @if (session('success'))
-            <div class="mb-5 rounded-lg bg-green-50 border border-green-200 p-4 text-green-700">
-                {{ session('success') }}
-            </div>
-        @endif
-
-        @if (session('error'))
-            <div class="mb-5 rounded-lg bg-red-50 border border-red-200 p-4 text-red-700">
-                {{ session('error') }}
-            </div>
-        @endif
 
         @if ($sudahMenjadiPenggalang)
             <div class="rounded-xl bg-green-50 border border-green-200 p-5">
-                <h2 class="font-semibold text-green-800">{{ __('Kamu sudah menjadi Penggalang Dana') }}</h2>
+                <h2 class="font-semibold text-green-800">{{ __('Identitasmu sudah terverifikasi') }}</h2>
                 <p class="text-sm text-green-700 mt-2">{{ __('Sekarang kamu dapat mengajukan kampanye penggalangan dana.') }}</p>
             </div>
 
         @elseif ($pengajuanTerakhir && $pengajuanTerakhir->status === 'menunggu')
             <div class="rounded-xl bg-yellow-50 border border-yellow-200 p-5">
-                <h2 class="font-semibold text-yellow-800">{{ __('Pengajuan sedang diperiksa') }}</h2>
-                <p class="text-sm text-yellow-700 mt-2">{{ __('Data identitas dan pengajuanmu sudah diterima. Silakan tunggu pemeriksaan Admin.') }}</p>
+                <h2 class="font-semibold text-yellow-800">{{ __('Data dirimu sedang diperiksa') }}</h2>
+                <p class="text-sm text-yellow-700 mt-2">{{ __('Data identitasmu sudah diterima. Silakan tunggu pemeriksaan Admin.') }}</p>
                 <p class="text-sm text-gray-600 mt-3">
                     Tanggal pengajuan:
                     {{ $pengajuanTerakhir->created_at->format('d M Y, H:i') }}
@@ -42,12 +30,12 @@
         @else
             @if ($pengajuanTerakhir && $pengajuanTerakhir->status === 'ditolak')
                 <div class="rounded-xl bg-red-50 border border-red-200 p-5 mb-6">
-                    <h2 class="font-semibold text-red-800">{{ __('Pengajuan sebelumnya ditolak') }}</h2>
+                    <h2 class="font-semibold text-red-800">{{ __('Verifikasi sebelumnya ditolak') }}</h2>
                     <p class="text-sm text-red-700 mt-2">
                         Catatan Admin:
                         {{ $pengajuanTerakhir->catatan_admin ?: 'Tidak ada catatan.' }}
                     </p>
-                    <p class="text-sm text-gray-600 mt-2">{{ __('Silakan perbaiki data dan ajukan kembali.') }}</p>
+                    <p class="text-sm text-gray-600 mt-2">{{ __('Silakan perbaiki data dan kirim kembali.') }}</p>
                 </div>
             @endif
 
@@ -156,12 +144,12 @@
                 <div class="border-t border-gray-200 my-7"></div>
 
                 <div class="mb-5">
-                    <h2 class="text-lg font-bold text-gray-900 mb-1">{{ __('Informasi Pengajuan') }}</h2>
-                    <p class="text-sm text-gray-500">{{ __('Ceritakan alasan kamu ingin menjadi Penggalang Dana.') }}</p>
+                    <h2 class="text-lg font-bold text-gray-900 mb-1">{{ __('Informasi Tambahan') }}</h2>
+                    <p class="text-sm text-gray-500">{{ __('Ceritakan tujuanmu menggalang dana.') }}</p>
                 </div>
 
                 <div class="mb-5">
-                    <label for="alasan" class="block text-sm font-semibold text-gray-700 mb-2">{{ __('Alasan Ingin Menjadi Penggalang Dana') }}</label>
+                    <label for="alasan" class="block text-sm font-semibold text-gray-700 mb-2">{{ __('Tujuan Menggalang Dana') }}</label>
                     <textarea
                         id="alasan"
                         name="alasan"
@@ -169,7 +157,7 @@
                         required
                         minlength="30"
                         maxlength="2000"
-                        placeholder="{{ __('Ceritakan alasan dan tujuan kamu ingin menjadi Penggalang Dana...') }}"
+                        placeholder="{{ __('Ceritakan tujuan dan rencana penggalangan danamu...') }}"
                         class="w-full rounded-xl border border-gray-300 p-4 text-gray-700 focus:border-teal-600 focus:ring-teal-600"
                     >{{ old('alasan') }}</textarea>
                     @error('alasan')
@@ -185,7 +173,7 @@
                 <button
                     type="submit"
                     class="w-full rounded-xl bg-teal-700 px-5 py-3 font-semibold text-white hover:bg-teal-800 transition"
-                >{{ __('Kirim Pengajuan') }}</button>
+                >{{ __('Kirim Data Diri') }}</button>
             </form>
         @endif
     </div>

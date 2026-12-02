@@ -7,6 +7,7 @@ use App\Http\Requests\StoreKampanyeRequest;
 use App\Http\Requests\UpdateKampanyeRequest;
 use App\Models\Kampanye;
 use App\Models\Kategori;
+use App\Support\Notifikasi;
 use Illuminate\Support\Facades\Storage;
 
 class KampanyeController extends Controller
@@ -86,6 +87,9 @@ class KampanyeController extends Controller
             'diproses_pada' => now(),
         ]);
 
+        Notifikasi::kirim($kampanye->user, "Kampanyemu ':judul' disetujui dan sudah tampil ke publik.", ['judul' => $kampanye->judul],
+            route('penggalang.kampanye.index', [], false), 'sukses');
+
         return back()->with('success', __('Kampanye berhasil disetujui dan dapat ditampilkan kepada publik.'));
     }
 
@@ -101,6 +105,9 @@ class KampanyeController extends Controller
             'diproses_oleh' => auth()->id(),
             'diproses_pada' => now(),
         ]);
+
+        Notifikasi::kirim($kampanye->user, "Kampanyemu ':judul' ditolak.", ['judul' => $kampanye->judul],
+            route('penggalang.kampanye.index', [], false), 'peringatan');
 
         return back()->with('success', __('Kampanye berhasil ditolak.'));
     }

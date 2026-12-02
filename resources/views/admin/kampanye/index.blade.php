@@ -14,18 +14,6 @@
     @endcan
 </div>
 
-@if (session('success'))
-    <div class="mt-4 rounded-xl border border-green-200 bg-green-50 p-4 text-sm text-green-700">
-        {{ session('success') }}
-    </div>
-@endif
-
-@if (session('error'))
-    <div class="mt-4 rounded-xl border border-red-200 bg-red-50 p-4 text-sm text-red-700">
-        {{ session('error') }}
-    </div>
-@endif
-
 <div class="mt-6 overflow-x-auto rounded-2xl border border-slate-200 bg-white shadow-sm">
     <table class="w-full min-w-[900px] text-left text-sm">
         <thead class="bg-slate-50 text-xs uppercase tracking-wide text-slate-500">

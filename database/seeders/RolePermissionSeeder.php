@@ -38,6 +38,7 @@ class RolePermissionSeeder extends Seeder
             'lihat-donasi-kampanye-sendiri',
             'mengajukan-pencairan-dana',
             'buat-update-kampanye',
+            'kelola-admin',          // hanya Super Admin: memberi/mencabut role admin
         ];
 
         foreach ($semua as $p) {
@@ -79,10 +80,11 @@ class RolePermissionSeeder extends Seeder
             ['akses-dashboard-petugas']
         ));
 
-        Role::findOrCreate('donatur', 'web')->syncPermissions(array_merge(
-            $umum,
-            ['mengajukan-permohonan-penggalang-dana']
-        ));
+        // Super Admin memegang seluruh permission, termasuk 'kelola-admin'
+        Role::findOrCreate('super_admin', 'web')->syncPermissions(Permission::all());
+
+        // Donatur murni tidak punya akses apa pun soal penggalang dana
+        Role::findOrCreate('donatur', 'web')->syncPermissions($umum);
 
         Role::findOrCreate('penggalang_dana', 'web')->syncPermissions(array_merge(
             $umum,
@@ -93,6 +95,7 @@ class RolePermissionSeeder extends Seeder
                 'lihat-donasi-kampanye-sendiri',
                 'mengajukan-pencairan-dana',
                 'buat-update-kampanye',
+                'mengajukan-permohonan-penggalang-dana',   // melengkapi data diri / verifikasi identitas
             ]
         ));
     }

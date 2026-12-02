@@ -3,6 +3,7 @@
 namespace App\Http\Controllers;
 
 use App\Models\Donasi;
+use App\Support\Notifikasi;
 use App\Support\Rupiah;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Gate;
@@ -53,17 +54,41 @@ class DonasiController extends Controller
         $donatur = $request->user()->donatur;   // identitas dari sesi, bukan dari input
         abort_if(! $donatur, 403, __('Akun ini belum terhubung ke data donatur.'));
 
-        Donasi::create($data + [
-            'donatur_id'     => $donatur->id,
-            'tanggal_donasi' => now()->toDateString(),
+        // Simulasi pembayaran (dummy): barcode langsung ditampilkan dan donasi
+        // otomatis terverifikasi, sehingga nominal langsung masuk ke sistem admin.
+        $donasi = Donasi::create($data + [
+            'donatur_id'         => $donatur->id,
+            'tanggal_donasi'     => now()->toDateString(),
+            'tanggal_verifikasi' => now()->toDateString(),
         ]);
 
-        return back()->with('success', __('Donasi diajukan, menunggu verifikasi petugas.'));
+        $donasi->load('kampanye.user');
+        $param = ['nominal' => Rupiah::format($donasi->nominal), 'nama' => $donatur->nama, 'judul' => $donasi->kampanye->judul];
+
+        Notifikasi::keRole(['super_admin', 'admin', 'petugas'], 'Donasi baru :nominal dari :nama.', $param,
+            route('donasi.show', $donasi->id, false), 'info');
+
+        if ($donasi->tanggal_verifikasi) {
+            Notifikasi::kirim($donasi->kampanye->user, "Donasi :nominal masuk ke kampanyemu ':judul'.", $param,
+                route('penggalang.kampanye.index', [], false), 'sukses');
+        }
+
+        return redirect()
+            ->route('donasi.show', $donasi->id)
+            ->with('success', __('Donasi berhasil! Nominal langsung tercatat di sistem.'));
     }
 
     public function verifikasi(Donasi $donasi)
     {
         $donasi->update(['tanggal_verifikasi' => now()->toDateString()]);
+        $donasi->load('donatur.user', 'kampanye.user');
+
+        $param = ['nominal' => Rupiah::format($donasi->nominal), 'judul' => $donasi->kampanye->judul];
+
+        Notifikasi::kirim($donasi->donatur?->user, "Donasimu :nominal untuk ':judul' telah diverifikasi.", $param,
+            route('donasi.show', $donasi->id, false), 'sukses');
+        Notifikasi::kirim($donasi->kampanye->user, "Donasi :nominal masuk ke kampanyemu ':judul'.", $param,
+            route('penggalang.kampanye.index', [], false), 'sukses');
 
         return back()->with('success', __('Donasi diverifikasi.'));
     }

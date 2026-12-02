@@ -13,6 +13,7 @@ class DatabaseSeeder extends Seeder
             KategoriSeeder::class,
             UserSeeder::class,
             KampanyeSeeder::class,
+            PenggalangDemoSeeder::class,   // akun penggalang demo lengkap dengan kampanye & donasi
             DonasiSeeder::class,      // hanya berjalan bila SEED_DEMO_DONASI=true
         ]);
     }

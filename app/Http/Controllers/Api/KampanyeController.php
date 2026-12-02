@@ -12,7 +12,7 @@ class KampanyeController extends Controller
     // GET /api/kampanye?cari=&kategori=&tahun=&page=
     public function index(Request $request)
     {
-        $kampanyes = Kampanye::with('kategori')->withCount('donasis')
+        $kampanyes = Kampanye::with('kategori')->withCount(['donasis as jumlah_donasi' => fn ($q) => $q->whereNotNull('tanggal_verifikasi')])
             ->withSum(['donasis as terkumpul' => fn ($q) => $q->whereNotNull('tanggal_verifikasi')], 'nominal')
             ->when($request->cari, fn ($q, $c) => $q->where(
                 fn ($q) => $q->where('judul', 'like', "%{$c}%")->orWhere('judul_en', 'like', "%{$c}%")
@@ -42,7 +42,7 @@ class KampanyeController extends Controller
     // GET /api/kampanye/{id}
     public function show(string $id)
     {
-        $kampanye = Kampanye::with('kategori')->withCount('donasis')
+        $kampanye = Kampanye::with('kategori')->withCount(['donasis as jumlah_donasi' => fn ($q) => $q->whereNotNull('tanggal_verifikasi')])
             ->withSum(['donasis as terkumpul' => fn ($q) => $q->whereNotNull('tanggal_verifikasi')], 'nominal')->find($id);
         abort_if(! $kampanye, 404, 'not found');
 

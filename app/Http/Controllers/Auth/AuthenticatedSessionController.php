@@ -6,6 +6,7 @@ use App\Http\Controllers\Controller;
 use App\Http\Requests\Auth\LoginRequest;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
+use App\Support\Notifikasi;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\View\View;
 
@@ -27,6 +28,16 @@ class AuthenticatedSessionController extends Controller
         $request->authenticate();
 
         $request->session()->regenerate();
+
+        // Pengingat: memilih penggalang saat daftar tapi data identitas belum dikirim
+        $user = $request->user();
+
+        if ($user->perluLengkapiDataPenggalang()
+            && ! $user->unreadNotifications()->where('data', 'like', '%pengajuan-penggalang-dana%')->exists()) {
+            Notifikasi::kirim($user,
+                'Lengkapi data dirimu (NIK, foto KTP, nomor WhatsApp, dan alamat) agar akunmu bisa diverifikasi sebagai penggalang dana.',
+                [], route('pengajuan-penggalang-dana.create', [], false), 'peringatan');
+        }
 
         return redirect()->intended(route('dashboard', absolute: false));
     }

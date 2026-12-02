@@ -45,32 +45,46 @@
     </div>
 </section>
 
-{{-- KATEGORI --}}
-<section class="mx-auto max-w-6xl px-4 py-12 sm:px-6">
+{{-- KATEGORI + DAFTAR KAMPANYE (bisa dilihat tanpa login) --}}
+<section id="kampanye" class="mx-auto max-w-6xl scroll-mt-20 px-4 py-12 sm:px-6">
     <h2 class="gk-reveal text-2xl font-extrabold">{{ __('Pilih sesuai kepedulianmu') }}</h2>
     <div class="mt-5 grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-5">
         @foreach ($kategoris as $kat)
-            <a href="{{ route('kampanye.index', ['kategori' => $kat->id]) }}" style="--d: {{ $loop->index * 70 }}ms"
-               class="gk-reveal flex flex-col items-center gap-2 rounded-2xl border border-slate-200 bg-white p-5 text-center shadow-sm transition hover:-translate-y-0.5 hover:shadow-md">
+            @php $aktif = $kategoriAktif?->id === $kat->id; @endphp
+            <a href="{{ route('beranda', $aktif ? [] : ['kategori' => $kat->id]) }}#kampanye" style="--d: {{ $loop->index * 70 }}ms"
+               @if($aktif) aria-current="true" @endif
+               class="gk-reveal flex flex-col items-center gap-2 rounded-2xl border bg-white p-5 text-center shadow-sm transition hover:-translate-y-0.5 hover:shadow-md {{ $aktif ? 'border-teal-600 ring-2 ring-teal-200' : 'border-slate-200' }}">
                 <x-kategori-ikon :nama="$kat->nama" />
                 <span class="font-bold">{{ $kat->nama_tampil }}</span>
                 <span class="text-xs text-slate-500">{{ $kat->kampanyes_count }} {{ __('kampanye') }}</span>
             </a>
         @endforeach
     </div>
-</section>
 
-{{-- KAMPANYE TERBARU --}}
-<section class="mx-auto max-w-6xl px-4 pb-12 sm:px-6">
-    <div class="gk-reveal flex items-end justify-between">
-        <h2 class="text-2xl font-extrabold">{{ __('Kampanye terbaru') }}</h2>
-        <a href="{{ route('kampanye.index') }}" class="text-sm font-bold text-teal-700 hover:underline">{{ __('Lihat semua') }} &rarr;</a>
+    <div class="gk-reveal mt-10 flex flex-wrap items-end justify-between gap-2">
+        <h2 class="text-2xl font-extrabold">
+            {{ $kategoriAktif ? __('Kampanye') . ' ' . $kategoriAktif->nama_tampil : __('Semua kampanye') }}
+        </h2>
+        @if ($kategoriAktif)
+            <a href="{{ route('beranda') }}#kampanye" class="text-sm font-bold text-teal-700 hover:underline">&larr; {{ __('Tampilkan semua kategori') }}</a>
+        @else
+            <span class="text-sm text-slate-500">{{ $kampanyes->total() }} {{ __('kampanye ditemukan') }}</span>
+        @endif
     </div>
-    <div class="mt-5 grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
-        @foreach ($unggulan as $k)
-            <div class="gk-reveal" style="--d: {{ ($loop->index % 3) * 90 }}ms"><x-kampanye-card :kampanye="$k" /></div>
-        @endforeach
-    </div>
+
+    @if ($kampanyes->count())
+        <div class="mt-5 grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
+            @foreach ($kampanyes as $k)
+                <div class="gk-reveal" style="--d: {{ ($loop->index % 3) * 90 }}ms"><x-kampanye-card :kampanye="$k" /></div>
+            @endforeach
+        </div>
+        <div class="mt-8">{{ $kampanyes->links() }}</div>
+    @else
+        <div class="mt-5 rounded-2xl border border-dashed border-slate-300 bg-white p-10 text-center">
+            <h3 class="text-lg font-extrabold">{{ __('Kampanye tidak ditemukan') }}</h3>
+            <p class="text-slate-500">{{ __('Coba kata kunci atau kategori lain.') }}</p>
+        </div>
+    @endif
 </section>
 
 {{-- CARA KERJA --}}

@@ -86,7 +86,7 @@
 @php
     $teks = [
         'semua' => __('Semua'), 'oleh' => __('oleh'), 'terkumpul' => __('terkumpul'), 'target' => __('Target'), 'donasi' => __('donasi'),
-        'lihat' => __('Lihat & donasi'), 'detail' => __('Detail'), 'ubah' => __('Ubah'), 'hapus' => __('Hapus'),
+        'lihat' => __('Lihat & donasi'), 'masukDonasi' => __('Masuk untuk donasi'), 'detail' => __('Detail'), 'ubah' => __('Ubah'), 'hapus' => __('Hapus'),
         'ditemukan' => __('kampanye ditemukan'), 'gagalKategori' => __('Gagal memuat kategori'), 'gagalData' => __('Gagal memuat data'),
         'apiMati' => __('API tidak dapat diakses.'), 'tidakDimuat' => __('Data tidak dapat dimuat. Periksa koneksi lalu coba lagi.'),
         'tambah' => __('Tambah kampanye'), 'ubahJudul' => __('Ubah kampanye'), 'permintaanGagal' => __('Permintaan gagal'),
@@ -116,6 +116,7 @@
         return s;
     };
     const BISA_KELOLA = @can('kelola-kampanye') true @else false @endcan;
+    const SUDAH_LOGIN = @json(auth()->check());   // pengunjung hanya melihat daftar; detail & donasi butuh login
 
     const state = { cari: (new URLSearchParams(location.search).get('q') || '').trim(), kategori: new URLSearchParams(location.search).get('kategori') || '', page: 1, mode: localStorage.getItem('gk-mode') || 'kartu' };
     const daftar = new Map();
@@ -192,8 +193,10 @@
         const isiKartu = el('div', 'flex flex-1 flex-col p-5');
         const kat = el('span', 'text-xs font-bold uppercase tracking-wide text-teal-700', k.kategori_tampil || '');
         if (k.lokasi) kat.append(el('span', 'font-medium normal-case tracking-normal text-slate-400', ' · ' + k.lokasi));
-        const judul = el('a', 'mt-1 block font-extrabold leading-snug hover:text-teal-700', k.judul_tampil || k.judul);
-        judul.href = '/kampanye/' + k.id;
+        const judul = SUDAH_LOGIN
+            ? el('a', 'mt-1 block font-extrabold leading-snug hover:text-teal-700', k.judul_tampil || k.judul)
+            : el('h3', 'mt-1 block font-extrabold leading-snug', k.judul_tampil || k.judul);
+        if (SUDAH_LOGIN) judul.href = '/kampanye/' + k.id;
         isiKartu.append(kat, judul);
 
         const bar = el('div', 'mt-4 h-2.5 overflow-hidden rounded-full bg-slate-100');
@@ -207,8 +210,8 @@
         isiKartu.append(bar, info, el('p', 'mt-3 text-xs text-slate-500', T.target + ' ' + rupiah(k.target) + ' · ' + k.jumlah_donasi + ' ' + T.donasi));
 
         const aksi = el('div', 'mt-4 flex items-center gap-2 border-t border-slate-100 pt-3');
-        const detail = el('a', 'rounded-lg bg-teal-50 px-3 py-1.5 text-sm font-bold text-teal-700 hover:bg-teal-100', T.lihat);
-        detail.href = '/kampanye/' + k.id;
+        const detail = el('a', 'rounded-lg bg-teal-50 px-3 py-1.5 text-sm font-bold text-teal-700 hover:bg-teal-100', SUDAH_LOGIN ? T.lihat : T.masukDonasi);
+        detail.href = '/kampanye/' + k.id;   // pengunjung diarahkan ke login dulu, lalu kembali ke halaman ini
         aksi.append(detail);
         if (BISA_KELOLA) aksi.append(...tombolKelola(k));
         isiKartu.append(aksi);
@@ -229,7 +232,7 @@
         const tr = el('tr', 'hover:bg-slate-50');
         [k.kategori_tampil, k.judul_tampil || k.judul, k.lokasi || '-', k.tahun, rupiah(k.target), k.jumlah_donasi].forEach((v, i) => tr.append(el('td', 'p-3' + (i === 1 ? ' font-semibold' : ''), v)));
         const aksi = el('td', 'p-3 text-right whitespace-nowrap');
-        const detail = el('a', 'mr-1 rounded-lg px-2 py-1 text-sm font-semibold text-teal-700 hover:bg-teal-50', T.detail);
+        const detail = el('a', 'mr-1 rounded-lg px-2 py-1 text-sm font-semibold text-teal-700 hover:bg-teal-50', SUDAH_LOGIN ? T.detail : T.masukDonasi);
         detail.href = '/kampanye/' + k.id;
         aksi.append(detail);
         if (BISA_KELOLA) aksi.append(...tombolKelola(k).map((b) => { b.classList.remove('ml-auto'); return b; }));

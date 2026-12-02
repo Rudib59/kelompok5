@@ -23,7 +23,26 @@ class User extends Authenticatable
         return [
             'email_verified_at' => 'datetime',
             'password' => 'hashed',
+            'ingin_penggalang' => 'boolean',
         ];
+    }
+
+    // Identitas penggalang dianggap terverifikasi bila pengajuannya disetujui admin.
+    // Akun yang tidak mendaftar sebagai penggalang (diangkat admin / akun demo) tidak perlu pengajuan.
+    public function penggalangTerverifikasi(): bool
+    {
+        if (! $this->ingin_penggalang) {
+            return true;
+        }
+
+        return $this->pengajuanPenggalangDana()->where('status', 'disetujui')->exists();
+    }
+
+    // Memilih penggalang saat daftar tapi belum mengirim data identitas sama sekali
+    public function perluLengkapiDataPenggalang(): bool
+    {
+        return ! $this->penggalangTerverifikasi()
+            && ! $this->pengajuanPenggalangDana()->exists();
     }
 
     public function donatur()

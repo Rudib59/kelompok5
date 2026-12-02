@@ -9,7 +9,7 @@ class DonasiPolicy
 {
     public function view(User $user, Donasi $donasi): bool
     {
-        if ($user->hasAnyRole(['admin', 'petugas'])) {
+        if ($user->hasAnyRole(['super_admin', 'admin', 'petugas'])) {
             return true;   // staf boleh melihat semua
         }
 

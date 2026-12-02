@@ -2,10 +2,6 @@
     <h1 class="text-2xl font-extrabold">{{ __('Masuk ke akun Anda') }}</h1>
     <p class="mt-1 text-sm text-slate-500">{{ __('Selamat datang kembali. Masukkan email dan kata sandi Anda.') }}</p>
 
-    @if (session('status'))
-        <p class="mt-4 rounded-xl bg-emerald-50 p-3 text-sm font-semibold text-emerald-700">{{ session('status') }}</p>
-    @endif
-
     <form method="POST" action="{{ route('login') }}" novalidate class="mt-6 space-y-4">
         @csrf
         <x-field name="email" type="email" v="required|email" :label="__('Email')" autocomplete="username" autofocus placeholder="nama@gmail.com" />

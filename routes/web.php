@@ -10,6 +10,7 @@ use App\Http\Controllers\DashboardController;
 use App\Http\Controllers\DonasiController;
 use App\Http\Controllers\KampanyeController;
 use App\Http\Controllers\LaporanController;
+use App\Http\Controllers\NotifikasiController;
 use App\Http\Controllers\PengajuanPenggalangDanaController;
 use App\Http\Controllers\PenggalangDanaController;
 use App\Http\Controllers\ProfileController;
@@ -19,11 +20,26 @@ Route::get('/', BerandaController::class)
     ->middleware('log.aktivitas')
     ->name('beranda');
 
-Route::get('/tentang', fn () => view('tentang'))->name('tentang');
-Route::get('/bahasa/{locale}', BahasaController::class)->name('bahasa');
+Route::get('/tentang', fn () => view('tentang'))
+    ->name('tentang');
 
-Route::get('/auth/google', [GoogleController::class, 'redirect'])->name('google.redirect');
-Route::get('/auth/google/callback', [GoogleController::class, 'callback'])->name('google.callback');
+Route::get('/bahasa/{locale}', BahasaController::class)
+    ->name('bahasa');
+
+Route::get('/kampanye', fn () => view('kampanye.index'))
+    ->name('kampanye.index');
+
+Route::get('/kampanye-cari', [KampanyeController::class, 'cari'])
+    ->name('kampanye.cari');
+
+Route::get('/kampanye/{id}', [KampanyeController::class, 'show'])
+    ->name('kampanye.show');
+
+Route::get('/auth/google', [GoogleController::class, 'redirect'])
+    ->name('google.redirect');
+
+Route::get('/auth/google/callback', [GoogleController::class, 'callback'])
+    ->name('google.callback');
 
 Route::middleware('auth')->group(function () {
 
@@ -31,7 +47,7 @@ Route::middleware('auth')->group(function () {
         $u = auth()->user();
 
         return redirect()->route(match (true) {
-            $u->hasRole('admin') => 'admin.dashboard',
+            $u->hasAnyRole(['super_admin', 'admin']) => 'admin.dashboard',
             $u->hasRole('petugas') => 'petugas.dashboard',
             $u->hasRole('penggalang_dana') => 'penggalang.dashboard',
             default => 'kampanye.index',
@@ -57,17 +73,6 @@ Route::middleware('auth')->group(function () {
                 ->except('show')
                 ->names('kampanye');
         });
-
-    Route::get('/kampanye', fn () => view('kampanye.index'))
-        ->middleware('permission:lihat-daftar-kampanye')
-        ->name('kampanye.index');
-
-    Route::get('/kampanye-cari', [KampanyeController::class, 'cari'])
-        ->name('kampanye.cari');
-
-    Route::get('/kampanye/{id}', [KampanyeController::class, 'show'])
-        ->middleware('permission:lihat-daftar-kampanye')
-        ->name('kampanye.show');
 
     Route::resource('admin/kampanye', AdminKampanyeController::class)
         ->names('admin.kampanye')
@@ -140,9 +145,14 @@ Route::middleware('auth')->group(function () {
     Route::get('/donasi/{id}', [DonasiController::class, 'show'])
         ->name('donasi.show');
 
+    Route::get('/notifikasi', [NotifikasiController::class, 'index'])->name('notifikasi.index');
+    Route::get('/notifikasi/jumlah', [NotifikasiController::class, 'jumlah'])->name('notifikasi.jumlah');
+    Route::post('/notifikasi/baca-semua', [NotifikasiController::class, 'bacaSemua'])->name('notifikasi.baca-semua');
+    Route::post('/notifikasi/{id}/buka', [NotifikasiController::class, 'buka'])->name('notifikasi.buka');
+
     Route::get('/laporan/export-pdf', [LaporanController::class, 'exportPdf'])
         ->name('laporan.export-pdf');
-        
+
     Route::get('/laporan', [LaporanController::class, 'index'])
         ->middleware('permission:lihat-laporan')
         ->name('laporan.index');
@@ -159,23 +169,25 @@ Route::middleware('auth')->group(function () {
         ->middleware('permission:ubah-profil-sendiri')
         ->name('profile.destroy');
 
-    Route::middleware('permission:ubah-profil-sendiri')->prefix('profile')->group(function () {
-        Route::post('email/kode', [ProfileController::class, 'mintaKodeEmail'])
-            ->middleware('throttle:5,1')
-            ->name('profile.email.kode');
+    Route::middleware('permission:ubah-profil-sendiri')
+        ->prefix('profile')
+        ->group(function () {
+            Route::post('email/kode', [ProfileController::class, 'mintaKodeEmail'])
+                ->middleware('throttle:5,1')
+                ->name('profile.email.kode');
 
-        Route::post('email', [ProfileController::class, 'konfirmasiEmail'])
-            ->middleware('throttle:10,1')
-            ->name('profile.email.konfirmasi');
+            Route::post('email', [ProfileController::class, 'konfirmasiEmail'])
+                ->middleware('throttle:10,1')
+                ->name('profile.email.konfirmasi');
 
-        Route::post('sandi/kode', [ProfileController::class, 'mintaKodeSandi'])
-            ->middleware('throttle:5,1')
-            ->name('profile.sandi.kode');
+            Route::post('sandi/kode', [ProfileController::class, 'mintaKodeSandi'])
+                ->middleware('throttle:5,1')
+                ->name('profile.sandi.kode');
 
-        Route::post('sandi', [ProfileController::class, 'konfirmasiSandi'])
-            ->middleware('throttle:10,1')
-            ->name('profile.sandi.konfirmasi');
-    });
+            Route::post('sandi', [ProfileController::class, 'konfirmasiSandi'])
+                ->middleware('throttle:10,1')
+                ->name('profile.sandi.konfirmasi');
+        });
 });
 
 require __DIR__ . '/auth.php';

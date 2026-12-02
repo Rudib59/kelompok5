@@ -47,5 +47,7 @@
         </div>
     </section>
 </div>
+
+<x-toast />
 </body>
 </html>

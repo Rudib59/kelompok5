@@ -13,5 +13,8 @@
         <h3 class="mt-1 line-clamp-2 font-extrabold leading-snug group-hover:text-teal-700">{{ $kampanye->judul_tampil }}</h3>
         <x-progress :terkumpul="(int) ($kampanye->terkumpul ?? 0)" :target="$kampanye->target_dana" class="mt-4" />
         <p class="mt-3 text-xs text-slate-500">{{ __('Target') }} {{ \App\Support\Rupiah::format($kampanye->target_dana) }}</p>
+        @guest
+            <span class="mt-4 inline-flex items-center gap-1 self-start rounded-lg bg-teal-50 px-3 py-1.5 text-sm font-bold text-teal-700 group-hover:bg-teal-100">{{ __('Masuk untuk donasi') }} &rarr;</span>
+        @endguest
     </div>
 </a>

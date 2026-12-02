@@ -4,6 +4,7 @@ namespace App\Http\Controllers\Admin;
 
 use App\Http\Controllers\Controller;
 use App\Models\PengajuanPenggalangDana;
+use App\Support\Notifikasi;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
@@ -71,6 +72,9 @@ class PengajuanPenggalangDanaController extends Controller
             ]);
         });
 
+        Notifikasi::kirim($pengajuan->user, 'Pengajuanmu sebagai penggalang dana disetujui. Kamu sekarang bisa membuat kampanye.',
+            [], route('penggalang.dashboard', [], false), 'sukses');
+
         return redirect()
             ->route('admin.pengajuan-penggalang-dana.index')
             ->with('success', __('Pengajuan berhasil disetujui. Pengguna sekarang menjadi Penggalang Dana.'));
@@ -96,6 +100,9 @@ class PengajuanPenggalangDanaController extends Controller
             'diproses_oleh' => auth()->id(),
             'diproses_pada' => now(),
         ]);
+
+        Notifikasi::kirim($pengajuan->user, 'Pengajuanmu sebagai penggalang dana ditolak. Lihat catatan dari admin.',
+            [], route('pengajuan-penggalang-dana.create', [], false), 'peringatan');
 
         return redirect()
             ->route('admin.pengajuan-penggalang-dana.index')

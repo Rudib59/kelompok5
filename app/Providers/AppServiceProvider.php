@@ -17,7 +17,7 @@ class AppServiceProvider extends ServiceProvider
     {
         // Modul 6 Soal 3: aturan pengelolaan kampanye dipusatkan di Gate
         Gate::define('kelola-kampanye', function (User $user) {
-            return $user->hasAnyRole(['admin', 'petugas']);
+            return $user->hasAnyRole(['super_admin', 'admin', 'petugas']);
         });
     }
 }

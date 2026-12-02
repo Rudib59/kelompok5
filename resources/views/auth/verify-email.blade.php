@@ -3,12 +3,6 @@
         {{ __('Terima kasih telah mendaftar! Sebelum memulai, verifikasi alamat email dengan mengeklik tautan yang baru saja kami kirim. Jika belum menerima email, kami akan mengirimkannya kembali.') }}
     </div>
 
-    @if (session('status') == 'verification-link-sent')
-        <div class="mb-4 font-medium text-sm text-green-600">
-            {{ __('Tautan verifikasi baru telah dikirim ke alamat email yang kamu gunakan saat mendaftar.') }}
-        </div>
-    @endif
-
     <div class="mt-4 flex items-center justify-between">
         <form method="POST" action="{{ route('verification.send') }}">
             @csrf

@@ -3,6 +3,7 @@
 namespace App\Http\Controllers;
 
 use App\Models\PengajuanPenggalangDana;
+use App\Support\Notifikasi;
 use Illuminate\Http\Request;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Support\Facades\Storage;
@@ -18,7 +19,7 @@ class PengajuanPenggalangDanaController extends Controller
             'pengajuanTerakhir' => $user->pengajuanPenggalangDana()
                 ->latest()
                 ->first(),
-            'sudahMenjadiPenggalang' => $user->hasRole('penggalang_dana'),
+            'sudahMenjadiPenggalang' => $user->penggalangTerverifikasi(),
         ]);
     }
 
@@ -26,7 +27,7 @@ class PengajuanPenggalangDanaController extends Controller
     {
         $user = $request->user();
 
-        if ($user->hasRole('penggalang_dana')) {
+        if ($user->penggalangTerverifikasi()) {
             return back()->with('error', __('Kamu sudah menjadi Penggalang Dana.'));
         }
 
@@ -62,7 +63,7 @@ class PengajuanPenggalangDanaController extends Controller
         $fotoKtpPath = $request->file('foto_ktp')
             ->store("identitas-penggalang/{$user->id}", 'private');
 
-        $user->pengajuanPenggalangDana()->create([
+        $pengajuan = $user->pengajuanPenggalangDana()->create([
             'nama_lengkap' => $validated['nama_lengkap'],
             'nik' => $validated['nik'],
             'foto_ktp' => $fotoKtpPath,
@@ -71,6 +72,10 @@ class PengajuanPenggalangDanaController extends Controller
             'alasan' => $validated['alasan'],
             'status' => 'menunggu',
         ]);
+
+        Notifikasi::keRole(['super_admin', 'admin'], 'Pengajuan penggalang dana baru dari :nama.',
+            ['nama' => $validated['nama_lengkap']],
+            route('admin.pengajuan-penggalang-dana.show', $pengajuan, false), 'peringatan');
 
         return redirect()
             ->route('pengajuan-penggalang-dana.create')

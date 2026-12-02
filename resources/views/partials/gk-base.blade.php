@@ -60,7 +60,10 @@
     .gk-err > span { min-width: 0; }
     @keyframes gk-err-in { from { opacity: 0; transform: translateY(-3px); } to { opacity: 1; transform: none; } }
     [data-gk-invalid="true"] { border-color: #f87171 !important; }
-    button[data-gk-disabled="true"], button:disabled[data-gk-submit] { opacity: .5; cursor: not-allowed; filter: grayscale(.2); transform: none !important; }
+    button[data-gk-disabled="true"], button:disabled[data-gk-submit] {
+        background: #cbd5e1 !important; background-image: none !important; color: #64748b !important;
+        box-shadow: none !important; border-color: #cbd5e1 !important; opacity: 1; filter: none; cursor: not-allowed; transform: none !important;
+    }
     input[data-gk-nominal]::-webkit-outer-spin-button, input[data-gk-nominal]::-webkit-inner-spin-button { -webkit-appearance: none; margin: 0; }
     input[data-gk-nominal] { -moz-appearance: textfield; appearance: textfield; }
     @media (prefers-color-scheme: dark) { .gk-err { color: #fca5a5; } }
