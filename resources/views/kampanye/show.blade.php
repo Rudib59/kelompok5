@@ -120,15 +120,21 @@
             <p class="gk-serif text-3xl text-teal-800">{{ \App\Support\Rupiah::format((int) $kampanye->terkumpul) }}</p>
             <p class="mt-1 text-sm text-slate-500">{{ __('dari target') }} {{ \App\Support\Rupiah::format($kampanye->target_dana) }}</p>
 
-            @if ($bisaDonasi)
-                <button type="button" x-on:click="buka = true" class="mt-5 w-full rounded-xl gk-btn-gold py-3 font-extrabold shadow-sm">
+        @guest
+            <a href="{{ route('login') }}" class="mt-5 block w-full rounded-xl gk-btn-gold py-3 text-center font-extrabold shadow-sm">
+                {{ __('Login untuk berdonasi') }}
+            </a>
+        @else
+            @if(auth()->user()->hasRole('donatur'))
+                <button type="button" @click="buka = true" class="mt-5 block w-full rounded-xl gk-btn-gold py-3 text-center font-extrabold shadow-sm">
                     {{ __('Donasi sekarang') }}
                 </button>
             @else
                 <p class="mt-5 rounded-xl bg-slate-50 p-3 text-sm text-slate-600">
-                    {{ __('Akun :role tidak dapat berdonasi. Gunakan akun donatur untuk berdonasi.', ['role' => __(auth()->user()->getRoleNames()->first() ?? 'tanpa role')]) }}
+                    {{ __('Akun :role tidak dapat berdonasi. Gunakan akun donatur untuk berdonasi.', ['role' => auth()->user()->getRoleNames()->first()]) }}
                 </p>
             @endif
+        @endguest
         </div>
 
         @can('kelola-kampanye')
@@ -180,9 +186,51 @@
                     </p>
                 </div>
 
-                <p class="mt-3 rounded-lg bg-slate-50 p-3 text-xs text-slate-600">
-                    {{ __('Barcode pembayaran (simulasi) langsung muncul dan donasimu otomatis tercatat.') }}
-                </p>
+                @php
+                    $metodeGrup = [
+                        __('Transfer Bank') => [
+                            ['id' => 'bca', 'nama' => 'BCA VA'],
+                            ['id' => 'bri', 'nama' => 'BRI VA'],
+                            ['id' => 'bni', 'nama' => 'BNI VA'],
+                            ['id' => 'mandiri', 'nama' => 'Mandiri VA'],
+                        ],
+                        __('E-Wallet') => [
+                            ['id' => 'dana', 'nama' => 'DANA'],
+                            ['id' => 'gopay', 'nama' => 'GoPay'],
+                            ['id' => 'ovo', 'nama' => 'OVO'],
+                            ['id' => 'shopeepay', 'nama' => 'ShopeePay'],
+                        ],
+                        __('QR Payment') => [
+                            ['id' => 'qris', 'nama' => 'QRIS'],
+                        ],
+                    ];
+                @endphp
+
+                <div class="mt-4" x-data="{ metode: '{{ old('payment_method', 'bca') }}' }">
+                    <p class="text-sm font-bold text-slate-700">{{ __('Metode Pembayaran') }}</p>
+                    <input type="hidden" name="payment_method" :value="metode">
+
+                    <div class="mt-2 max-h-52 space-y-3 overflow-y-auto pr-1">
+                        @foreach ($metodeGrup as $grup => $items)
+                            <div>
+                                <p class="text-[11px] font-bold uppercase tracking-wider text-slate-400">{{ $grup }}</p>
+                                <div class="mt-1.5 grid grid-cols-2 gap-2">
+                                    @foreach ($items as $item)
+                                        <button type="button"
+                                                @click="metode = '{{ $item['id'] }}'"
+                                                :class="metode === '{{ $item['id'] }}' ? 'border-teal-700 bg-teal-50/70 ring-1 ring-teal-700' : 'border-slate-200 bg-white hover:bg-slate-50'"
+                                                class="flex items-center gap-2.5 rounded-xl border p-2.5 text-left transition">
+                                            <x-payment-logo :method="$item['id']" size="h-6 w-11" />
+                                            <span class="min-w-0 flex-1 truncate text-xs font-bold text-slate-800">{{ $item['nama'] }}</span>
+                                        </button>
+                                    @endforeach
+                                </div>
+                            </div>
+                        @endforeach
+                    </div>
+                </div>
+
+
 
                 <button type="submit"
                         :disabled="!nominalValid()"

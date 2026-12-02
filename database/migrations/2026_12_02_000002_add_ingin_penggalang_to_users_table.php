@@ -8,7 +8,6 @@ return new class extends Migration {
     public function up(): void
     {
         Schema::table('users', function (Blueprint $table) {
-            // true bila user memilih "Penggalang Dana" saat mendaftar
             $table->boolean('ingin_penggalang')->default(false);
         });
     }

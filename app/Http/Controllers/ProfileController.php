@@ -64,7 +64,7 @@ class ProfileController extends Controller
         return back()->with('success', __('Profil diperbarui.'));
     }
 
-    // ---------- Ganti email: kode dikirim ke EMAIL BARU ----------
+    // ---------- Ganti email langsung tanpa kode verifikasi ----------
     public function mintaKodeEmail(Request $request): RedirectResponse
     {
         $data = $request->validate([
@@ -76,10 +76,12 @@ class ProfileController extends Controller
             'email_baru.unique'    => __('Email ini sudah dipakai akun lain.'),
         ]);
 
-        $this->kode->kirim($request->user(), KodeVerifikasiService::GANTI_EMAIL, $data['email_baru'], ['email' => $data['email_baru']]);
+        $user = $request->user();
+        $user->email = $data['email_baru'];
+        $user->save();
+        $user->donatur?->update(['email' => $user->email]);
 
-        return back()->with('success', __('Kode verifikasi dikirim ke :email. Masukkan kode untuk menyelesaikan.', ['email' => $data['email_baru']]))
-            ->with('buka', 'email');
+        return back()->with('success', __('Email berhasil diganti.'));
     }
 
     public function konfirmasiEmail(Request $request): RedirectResponse
@@ -120,11 +122,9 @@ class ProfileController extends Controller
             'password.different'                => __('Kata sandi baru harus berbeda dari yang lama.'),
         ]);
 
-        $user = $request->user();
-        $this->kode->kirim($user, KodeVerifikasiService::GANTI_PASSWORD, $user->email, ['hash' => Hash::make($request->password)]);
+        $request->user()->forceFill(['password' => Hash::make($request->password)])->save();
 
-        return back()->with('success', __('Kode verifikasi dikirim ke :email. Masukkan kode untuk menyelesaikan.', ['email' => $user->email]))
-            ->with('buka', 'sandi');
+        return back()->with('success', __('Kata sandi berhasil diganti.'));
     }
 
     public function konfirmasiSandi(Request $request): RedirectResponse

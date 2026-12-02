@@ -103,43 +103,28 @@
     </section>
 
     {{-- Ganti email --}}
-    <section class="{{ $kartu }} lg:col-span-1" x-data="{ kode: {{ $menungguEmail || $buka === 'email' ? 'true' : 'false' }} }">
+    <section class="{{ $kartu }} lg:col-span-1">
         <h2 class="flex items-center gap-2 text-lg font-extrabold"><x-icon name="mail" class="h-5 w-5 text-teal-700" /> {{ __('Ganti email') }}</h2>
         <p class="mt-1 text-sm text-slate-500">{{ __('Email saat ini') }}: <span class="font-semibold text-slate-700">{{ $user->email }}</span></p>
 
         <form method="POST" action="{{ route('profile.email.kode') }}" novalidate class="mt-4 space-y-3">
             @csrf
             <x-field name="email_baru" type="email" v="required|email" :label="__('Email baru')" placeholder="nama@gmail.com" />
-            <button class="{{ $btn }}">{{ __('Kirim kode ke email baru') }}</button>
-        </form>
-
-        <form x-show="kode" x-cloak method="POST" action="{{ route('profile.email.konfirmasi') }}" novalidate class="mt-5 space-y-3 border-t border-slate-100 pt-5">
-            @csrf
-            <x-field name="kode_email" v="required|digits=6" :label="__('Kode verifikasi')" inputmode="numeric" maxlength="6" autocomplete="one-time-code" placeholder="123456" :hint="__('Masukkan 6 angka dari email.')" />
-            <button class="rounded-xl bg-teal-700 px-5 py-2.5 text-sm font-bold text-white hover:bg-teal-800">{{ __('Konfirmasi email') }}</button>
+            <button class="{{ $btn }}">{{ __('Simpan email') }}</button>
         </form>
     </section>
 
     {{-- Ganti kata sandi --}}
-    <section class="{{ $kartu }} lg:col-span-2" x-data="{ kode: {{ $menungguSandi || $buka === 'sandi' ? 'true' : 'false' }} }">
+    <section class="{{ $kartu }} lg:col-span-2">
         <h2 class="flex items-center gap-2 text-lg font-extrabold"><x-icon name="lock" class="h-5 w-5 text-teal-700" /> {{ __('Ganti kata sandi') }}</h2>
-        <p class="mt-1 text-sm text-slate-500">{{ __('Kode konfirmasi akan dikirim ke email Anda saat ini.') }}</p>
 
-        <div class="mt-4 grid gap-6 md:grid-cols-2">
-            <form method="POST" action="{{ route('profile.sandi.kode') }}" novalidate class="space-y-3">
-                @csrf
-                <x-field name="current_password" type="password" v="required" :label="__('Kata sandi saat ini')" autocomplete="current-password" />
-                <x-field name="password" type="password" v="required|password" :label="__('Kata sandi baru')" autocomplete="new-password" :hint="__('Minimal 8 karakter, kombinasi huruf dan angka.')" />
-                <x-field name="password_confirmation" type="password" v="required|match=password" :label="__('Ulangi kata sandi baru')" autocomplete="new-password" />
-                <button class="{{ $btn }}">{{ __('Kirim kode konfirmasi') }}</button>
-            </form>
-
-            <form x-show="kode" x-cloak method="POST" action="{{ route('profile.sandi.konfirmasi') }}" novalidate class="space-y-3 md:border-l md:border-slate-100 md:pl-6">
-                @csrf
-                <x-field name="kode_sandi" v="required|digits=6" :label="__('Kode verifikasi')" inputmode="numeric" maxlength="6" autocomplete="one-time-code" placeholder="123456" :hint="__('Masukkan 6 angka dari email.')" />
-                <button class="rounded-xl bg-teal-700 px-5 py-2.5 text-sm font-bold text-white hover:bg-teal-800">{{ __('Konfirmasi kata sandi') }}</button>
-            </form>
-        </div>
+        <form method="POST" action="{{ route('profile.sandi.kode') }}" novalidate class="mt-4 max-w-md space-y-3">
+            @csrf
+            <x-field name="current_password" type="password" v="required" :label="__('Kata sandi saat ini')" autocomplete="current-password" />
+            <x-field name="password" type="password" v="required|password" :label="__('Kata sandi baru')" autocomplete="new-password" :hint="__('Minimal 8 karakter, kombinasi huruf dan angka.')" />
+            <x-field name="password_confirmation" type="password" v="required|match=password" :label="__('Ulangi kata sandi baru')" autocomplete="new-password" />
+            <button class="{{ $btn }}">{{ __('Simpan kata sandi') }}</button>
+        </form>
     </section>
 
     {{-- Hapus akun --}}

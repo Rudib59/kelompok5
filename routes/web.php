@@ -134,6 +134,12 @@ Route::middleware('auth')->group(function () {
         ->middleware('permission:mengajukan-donasi')
         ->name('donasi.store');
 
+    Route::post('/donasi/{donasi}/simulasikan', [DonasiController::class, 'simulasikan'])
+        ->name('donasi.simulasikan');
+
+    Route::post('/donasi/{donasi}/batalkan', [DonasiController::class, 'batalkan'])
+        ->name('donasi.batalkan');
+
     Route::patch('/donasi/{donasi}/verifikasi', [DonasiController::class, 'verifikasi'])
         ->middleware('permission:mencatat-verifikasi-pembayaran')
         ->name('donasi.verifikasi');
