@@ -14,14 +14,34 @@
 <ul class="mt-6 space-y-3">
     @forelse ($donasis as $d)
         <li>
+            @php
+                $st = $d->status_efektif;
+                $stLabel = match ($st) {
+                    'paid' => __('Berhasil'),
+                    'cancelled' => __('Dibatalkan'),
+                    default => __('Menunggu Pembayaran'),
+                };
+                $stClass = match ($st) {
+                    'paid' => 'bg-emerald-100 text-emerald-800',
+                    'cancelled' => 'bg-rose-100 text-rose-800',
+                    default => 'bg-amber-100 text-amber-800',
+                };
+            @endphp
             <a href="{{ route('donasi.show', $d->id) }}" class="flex flex-wrap items-center gap-4 rounded-2xl border border-slate-200 bg-white p-4 shadow-sm transition hover:shadow-md">
                 <x-kategori-ikon :nama="$d->kampanye->kategori->nama ?? ''" ukuran="h-11 w-11" />
                 <div class="min-w-0 flex-1">
                     <p class="truncate font-bold">{{ $d->kampanye->judul_tampil }}</p>
-                    <p class="text-xs text-slate-500">{{ $d->tanggal_donasi }}</p>
+                    <p class="flex flex-wrap items-center gap-1.5 text-xs text-slate-500">
+                        <span>{{ $d->tanggal_donasi }}</span>
+                        &middot; <span class="font-mono">{{ $d->order_id ?? $d->kode }}</span>
+                        &middot; <x-payment-logo :method="$d->payment_method" size="h-4 w-8" /> <span>{{ $d->metode_nama }}</span>
+                        @if ($d->paid_at)
+                            &middot; <span>{{ __('Dibayar') }} {{ $d->paid_at->format('d/m/Y H:i') }}</span>
+                        @endif
+                    </p>
                 </div>
                 <p class="font-extrabold">{{ \App\Support\Rupiah::format($d->nominal) }}</p>
-                <x-status-badge :terverifikasi="(bool) $d->tanggal_verifikasi" />
+                <span class="rounded-full px-3 py-1 text-xs font-bold {{ $stClass }}">{{ $stLabel }}</span>
             </a>
         </li>
     @empty
