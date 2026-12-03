@@ -35,7 +35,6 @@
             <a href="{{ route('beranda') }}" class="flex items-center gap-2 text-lg font-extrabold text-teal-800 lg:invisible">
                 <span class="grid h-9 w-9 place-items-center rounded-xl gk-btn-gold"><x-icon name="heart" class="h-4 w-4" /></span> GalangKita
             </a>
-            <x-lang-switch />
         </div>
         <div class="flex flex-1 items-center justify-center py-8">
             <div class="w-full max-w-md">
