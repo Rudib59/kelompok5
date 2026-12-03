@@ -60,8 +60,8 @@ class PengajuanPenggalangDanaController extends Controller
             'alasan.max' => __('Alasan maksimal 2000 karakter.'),
         ]);
 
-        $fotoKtpPath = $request->file('foto_ktp')
-            ->store("identitas-penggalang/{$user->id}", 'private');
+        $fileKtp = $request->file('foto_ktp');
+        $fotoKtpPath = 'data:' . $fileKtp->getMimeType() . ';base64,' . base64_encode($fileKtp->getContent());
 
         $pengajuan = $user->pengajuanPenggalangDana()->create([
             'nama_lengkap' => $validated['nama_lengkap'],
