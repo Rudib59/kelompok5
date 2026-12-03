@@ -4,7 +4,7 @@
 @section('content')
 @php
     $buka = session('buka');
-    $fotoUrl = $user->foto ? \Illuminate\Support\Facades\Storage::disk('public')->url($user->foto) : null;
+    $fotoUrl = $user->foto ? (str_starts_with($user->foto, 'data:') || str_starts_with($user->foto, 'http') ? $user->foto : \Illuminate\Support\Facades\Storage::disk('public')->url($user->foto)) : null;
     $kartu = 'rounded-2xl border border-slate-200 bg-white p-6 shadow-sm';
     $btn = 'rounded-xl gk-btn-gold px-5 py-2.5 text-sm font-bold';
 @endphp
