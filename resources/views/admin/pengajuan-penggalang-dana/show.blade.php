@@ -109,7 +109,7 @@
             @if ($pengajuan->foto_ktp)
                 <div class="overflow-hidden rounded-xl border border-gray-200 bg-gray-50 p-2">
                     <img
-                        src="{{ route('admin.pengajuan-penggalang-dana.foto-ktp', $pengajuan) }}"
+                        src="{{ str_starts_with($pengajuan->foto_ktp, 'data:') ? $pengajuan->foto_ktp : route('admin.pengajuan-penggalang-dana.foto-ktp', $pengajuan) }}"
                         alt="Foto KTP pemohon"
                         class="mx-auto max-h-[500px] w-full object-contain"
                     >
