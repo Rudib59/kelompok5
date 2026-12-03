@@ -79,8 +79,14 @@ class Kampanye extends Model
 
     public function getGambarUrlAttribute(): ?string
     {
-        return $this->gambar
-            ? Storage::disk('public')->url($this->gambar)
-            : null;
+        if (! $this->gambar) {
+            return null;
+        }
+
+        if (str_starts_with($this->gambar, 'data:') || str_starts_with($this->gambar, 'http')) {
+            return $this->gambar;
+        }
+
+        return Storage::disk('public')->url($this->gambar);
     }
 }
