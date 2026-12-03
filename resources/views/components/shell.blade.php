@@ -186,7 +186,6 @@
         @endcan
 
         <div class="ml-auto flex shrink-0 items-center gap-2">
-            <x-lang-switch />
 
             <x-notifikasi-bell />
 
@@ -442,7 +441,6 @@
         </nav>
 
         <div class="ml-auto flex shrink-0 items-center gap-3">
-            <x-lang-switch />
 
             <a href="{{ route('login') }}"
                class="gk-nav-link hidden sm:inline-flex"
