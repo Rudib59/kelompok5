@@ -34,7 +34,8 @@ class KampanyeController extends Controller
         $data = $request->safe()->except('gambar');
 
         if ($request->hasFile('gambar')) {
-            $data['gambar'] = $request->file('gambar')->store('kampanye', 'public');
+            $file = $request->file('gambar');
+            $data['gambar'] = 'data:' . $file->getMimeType() . ';base64,' . base64_encode($file->getContent());
         }
 
         Kampanye::create($data);
@@ -65,7 +66,8 @@ class KampanyeController extends Controller
                 Storage::disk('public')->delete($kampanye->gambar);
             }
 
-            $data['gambar'] = $request->file('gambar')->store('kampanye', 'public');
+            $file = $request->file('gambar');
+            $data['gambar'] = 'data:' . $file->getMimeType() . ';base64,' . base64_encode($file->getContent());
         }
 
         $kampanye->update($data);
