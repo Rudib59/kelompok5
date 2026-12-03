@@ -31,7 +31,7 @@
     </button>
 
     <div x-show="open" x-cloak x-transition
-         class="absolute right-0 mt-2 w-80 max-w-[90vw] overflow-hidden rounded-xl border border-slate-200 bg-white shadow-lg">
+         class="fixed inset-x-3 top-16 z-50 overflow-hidden rounded-xl border border-slate-200 bg-white shadow-lg sm:absolute sm:inset-x-auto sm:right-0 sm:top-auto sm:mt-2 sm:w-80">
         <div class="flex items-center justify-between border-b border-slate-100 px-4 py-3">
             <p class="text-sm font-extrabold">{{ __('Notifikasi') }}</p>
             @if ($jumlahBelumDibaca > 0)

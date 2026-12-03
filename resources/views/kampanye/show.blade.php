@@ -52,17 +52,17 @@
 
                 <x-progress :terkumpul="(int) $kampanye->terkumpul" :target="$kampanye->target_dana" class="mt-8" />
 
-                <div class="mt-6 grid grid-cols-3 divide-x divide-slate-100 rounded-xl bg-slate-50 py-4 text-center">
-                    <div>
-                        <p class="text-xl font-extrabold">{{ $kampanye->jumlah_donatur }}</p>
+                <div class="mt-6 grid grid-cols-1 divide-y divide-slate-200 rounded-xl bg-slate-50 py-2 text-center sm:grid-cols-3 sm:divide-x sm:divide-y-0 sm:py-4">
+                    <div class="px-2 py-2.5 sm:py-0">
+                        <p class="text-lg font-extrabold sm:text-xl">{{ $kampanye->jumlah_donatur }}</p>
                         <p class="text-xs text-slate-500">{{ __('Donasi terverifikasi') }}</p>
                     </div>
-                    <div>
-                        <p class="text-xl font-extrabold">{{ \App\Support\Rupiah::format($kampanye->target_dana) }}</p>
+                    <div class="px-2 py-2.5 sm:py-0">
+                        <p class="text-lg font-extrabold sm:text-xl">{{ \App\Support\Rupiah::format($kampanye->target_dana) }}</p>
                         <p class="text-xs text-slate-500">{{ __('Target dana') }}</p>
                     </div>
-                    <div>
-                        <p class="text-xl font-extrabold">{{ \App\Support\Rupiah::format($sisa) }}</p>
+                    <div class="px-2 py-2.5 sm:py-0">
+                        <p class="text-lg font-extrabold sm:text-xl">{{ \App\Support\Rupiah::format($sisa) }}</p>
                         <p class="text-xs text-slate-500">{{ __('Masih dibutuhkan') }}</p>
                     </div>
                 </div>
