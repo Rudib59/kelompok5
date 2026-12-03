@@ -37,6 +37,8 @@ class DonasiController extends Controller
 
     public function riwayat(Request $request)   // hanya milik sendiri
     {
+        abort_if($request->user()->hasAnyRole(['super_admin', 'admin', 'petugas']), 403);
+
         $donasis = Donasi::with('kampanye')
             ->whereHas('donatur', fn ($q) => $q->where('user_id', $request->user()->id))
             ->latest()->paginate(15);

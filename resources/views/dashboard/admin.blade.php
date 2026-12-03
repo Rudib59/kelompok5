@@ -1,8 +1,8 @@
 @extends('layouts.galangkita')
-@section('title', 'Dashboard Admin')
+@section('title', auth()->user()->hasRole('super_admin') ? 'Dashboard Super Admin' : 'Dashboard Admin')
 
 @section('content')
-<h1 class="text-3xl font-extrabold">{{ __('Dashboard Admin') }}</h1>
+<h1 class="text-3xl font-extrabold">{{ auth()->user()->hasRole('super_admin') ? __('Dashboard Super Admin') : __('Dashboard Admin') }}</h1>
 <p class="mt-1 text-slate-600">{{ __('Halo, :nama. Ini ringkasan GalangKita hari ini.', ['nama' => auth()->user()->name]) }}</p>
 
 <div class="mt-6 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">

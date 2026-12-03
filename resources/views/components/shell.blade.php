@@ -139,9 +139,17 @@
 @php
     $u = auth()->user();
 
-    $itemMenu = collect($menu)->filter(
-        fn ($m) => $u->can($m[2])
-    );
+    $itemMenu = collect($menu)->filter(function ($m) use ($u) {
+        if ($u->hasRole('super_admin') && in_array($m[1], ['petugas.dashboard', 'penggalang.dashboard', 'penggalang.kampanye.index'], true)) {
+            return false;
+        }
+
+        if ($u->hasAnyRole(['super_admin', 'admin', 'petugas']) && $m[1] === 'donasi.riwayat') {
+            return false;
+        }
+
+        return $u->can($m[2]);
+    });
 @endphp
 
 <header class="gk-topbar sticky top-0 z-40 border-b border-teal-900/10 bg-[#fbf7f0]/95 backdrop-blur"
