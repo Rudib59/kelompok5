@@ -4,6 +4,7 @@ namespace App\Providers;
 
 use App\Models\User;
 use Illuminate\Support\Facades\Gate;
+use Illuminate\Support\Facades\URL;
 use Illuminate\Support\ServiceProvider;
 
 class AppServiceProvider extends ServiceProvider
@@ -15,7 +16,11 @@ class AppServiceProvider extends ServiceProvider
 
     public function boot(): void
     {
-        // Modul 6 Soal 3: aturan pengelolaan kampanye dipusatkan di Gate
+        
+        if (config('app.env') === 'production') {
+            URL::forceScheme('https');
+        }
+
         Gate::define('kelola-kampanye', function (User $user) {
             return $user->hasAnyRole(['super_admin', 'admin', 'petugas']);
         });
