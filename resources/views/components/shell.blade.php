@@ -226,6 +226,7 @@
     </div>
 
     {{-- Drawer mobile --}}
+    <template x-teleport="body">
     <div x-show="drawer"
          x-cloak
          class="fixed inset-0 z-50 lg:hidden">
@@ -295,6 +296,7 @@
             </div>
         </aside>
     </div>
+    </template>
 </header>
 
 {{-- Layout dashboard desktop dan mobile --}}
