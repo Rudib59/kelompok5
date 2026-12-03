@@ -46,14 +46,17 @@ class ProfileController extends Controller
         $user->name = $data['name'];
 
         if ($request->boolean('hapus_foto') && $user->foto) {
-            Storage::disk('public')->delete($user->foto);
+            if (! str_starts_with($user->foto, 'data:')) {
+                Storage::disk('public')->delete($user->foto);
+            }
             $user->foto = null;
         }
         if ($request->hasFile('foto')) {
-            if ($user->foto) {
+            if ($user->foto && ! str_starts_with($user->foto, 'data:')) {
                 Storage::disk('public')->delete($user->foto);
             }
-            $user->foto = $request->file('foto')->store('profil', 'public');
+            $file = $request->file('foto');
+            $user->foto = 'data:' . $file->getMimeType() . ';base64,' . base64_encode($file->getContent());
         }
         $user->save();
 
