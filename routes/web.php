@@ -157,6 +157,7 @@ Route::middleware('auth')->group(function () {
     Route::post('/notifikasi/{id}/buka', [NotifikasiController::class, 'buka'])->name('notifikasi.buka');
 
     Route::get('/laporan/export-pdf', [LaporanController::class, 'exportPdf'])
+        ->middleware('permission:lihat-laporan')
         ->name('laporan.export-pdf');
 
     Route::get('/laporan', [LaporanController::class, 'index'])

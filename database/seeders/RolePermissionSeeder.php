@@ -77,7 +77,7 @@ class RolePermissionSeeder extends Seeder
         Role::findOrCreate('petugas', 'web')->syncPermissions(array_merge(
             $umum,
             $operasional,
-            ['akses-dashboard-petugas']
+            ['akses-dashboard-petugas', 'kelola-pengajuan-penggalang-dana']
         ));
 
         // Super Admin memegang seluruh permission, termasuk 'kelola-admin'
