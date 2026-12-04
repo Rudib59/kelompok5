@@ -26,6 +26,7 @@ class Kampanye extends Model
         'sumber_tanggal',
         'gambar',
         'tahun_mulai',
+        'batas_akhir',
         'target_dana',
         'status',
         'catatan_admin',
@@ -35,6 +36,7 @@ class Kampanye extends Model
 
     protected $casts = [
         'sumber_tanggal' => 'date',
+        'batas_akhir' => 'date',
         'diproses_pada' => 'datetime',
     ];
 

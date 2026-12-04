@@ -23,7 +23,9 @@
         @forelse ($notifikasis as $n)
             @php
                 $belumDibaca = is_null($n->read_at);
-                $pesan = $n->data['pesan'] ?? ($n->data['message'] ?? __('Notifikasi baru'));
+                $pesan = ! empty($n->data['kunci'])
+                    ? __($n->data['kunci'], $n->data['param'] ?? [])
+                    : ($n->data['pesan'] ?? ($n->data['message'] ?? __('Notifikasi baru')));
             @endphp
             <li>
                 <form method="POST" action="{{ route('notifikasi.buka', $n->id) }}">

@@ -33,7 +33,7 @@
     @foreach ($urutanRole as $r)
         <a href="{{ route('admin.pengguna.index', array_filter(['q' => request('q'), 'role' => $r])) }}"
            class="rounded-full border px-3.5 py-1.5 text-sm font-semibold {{ $roleAktif === $r ? 'border-teal-700 bg-teal-700 text-white' : 'border-slate-200 bg-white text-slate-600 hover:bg-slate-50' }}">
-            {{ __($r) }} <span class="ml-1 font-extrabold">{{ $ringkasan[$r] ?? 0 }}</span>
+            {{ __(str_replace('_', ' ', $r)) }} <span class="ml-1 font-extrabold">{{ $ringkasan[$r] ?? 0 }}</span>
         </a>
     @endforeach
 </div>
@@ -55,13 +55,13 @@
             <tr class="hover:bg-slate-50">
                 <td class="p-3">
                     <div class="flex items-center gap-3">
-                        <span class="grid h-10 w-10 place-items-center rounded-full bg-teal-700 font-bold text-white">{{ strtoupper(mb_substr($u->name, 0, 1)) }}</span>
+                        <x-avatar :user="$u" ukuran="h-10 w-10 text-sm" />
                         <div><p class="font-semibold">{{ $u->name }} @if ($u->id === $aktor->id) <span class="text-xs font-normal text-slate-400">{{ __('(kamu)') }}</span> @endif</p><p class="text-xs text-slate-500">{{ $u->email }}</p></div>
                     </div>
                 </td>
                 <td class="p-3">
                     @foreach ($u->roles as $r)
-                        <span class="rounded-full px-2.5 py-1 text-xs font-bold {{ $warna[$r->name] ?? 'bg-slate-100 text-slate-700' }}">{{ __($r->name) }}</span>
+                        <span class="rounded-full px-2.5 py-1 text-xs font-bold {{ $warna[$r->name] ?? 'bg-slate-100 text-slate-700' }}">{{ __(str_replace('_', ' ', $r->name)) }}</span>
                     @endforeach
                 </td>
                 <td class="p-3">

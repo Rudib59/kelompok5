@@ -21,7 +21,11 @@
         <ul class="mt-3 divide-y divide-slate-100">
             @foreach ($terbaru as $d)
                 <li class="flex items-center gap-3 py-3">
-                    <span class="grid h-10 w-10 shrink-0 place-items-center rounded-full bg-teal-100 font-bold text-teal-700">{{ strtoupper(mb_substr($d->donatur->nama, 0, 1)) }}</span>
+                    @if ($d->donatur?->user?->foto)
+                        <x-avatar :user="$d->donatur->user" ukuran="h-10 w-10 text-sm" />
+                    @else
+                        <span class="grid h-10 w-10 shrink-0 place-items-center rounded-full bg-teal-100 font-bold text-teal-700">{{ strtoupper(mb_substr($d->donatur->nama, 0, 1)) }}</span>
+                    @endif
                     <div class="min-w-0 flex-1">
                         <p class="truncate font-semibold">{{ $d->donatur->nama }}</p>
                         <p class="truncate text-xs text-slate-500">{{ $d->kampanye->judul_tampil }}</p>

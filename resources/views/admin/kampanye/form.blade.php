@@ -65,10 +65,14 @@
             </label>
         </fieldset>
 
-        <div class="grid gap-5 sm:grid-cols-2">
+        <div class="grid gap-5 sm:grid-cols-3">
             <label class="text-sm font-semibold">{{ __('Tahun mulai') }}
                 <input type="number" name="tahun_mulai" required data-v="int=2000,{{ date('Y') }}" value="{{ old('tahun_mulai', $kampanye->tahun_mulai ?: date('Y')) }}" class="{{ $input('tahun_mulai') }}">
                 {!! $galat('tahun_mulai') !!}
+            </label>
+            <label class="text-sm font-semibold">{{ __('Batas akhir kampanye') }}
+                <input type="date" name="batas_akhir" value="{{ old('batas_akhir', $kampanye->batas_akhir?->format('Y-m-d')) }}" class="{{ $input('batas_akhir') }}">
+                {!! $galat('batas_akhir') !!}
             </label>
             <x-nominal name="target_dana" model="target" :label="__('Target dana (Rp)')" :value="$kampanye->target_dana" :input-class="$input('target_dana')" placeholder=""
                        :min="config('galangkita.nominal.target_min')" :max="config('galangkita.nominal.target_maks')" />

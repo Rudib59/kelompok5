@@ -66,6 +66,34 @@
         </tbody>
     </table>
 
+    <h3 style="margin-top: 22px; margin-bottom: 8px; font-size: 13px; color: #0f766e;">{{ __('Rincian Donasi Terverifikasi (Transparansi Dana)') }}</h3>
+    <table class="data">
+        <thead>
+            <tr>
+                <th style="width: 72px;">{{ __('Tanggal') }}</th>
+                <th>{{ __('Akun / Donatur') }}</th>
+                <th>{{ __('Kampanye') }}</th>
+                <th style="width: 90px;">{{ __('Metode') }}</th>
+                <th class="num" style="width: 110px;">{{ __('Nominal') }}</th>
+            </tr>
+        </thead>
+        <tbody>
+            @forelse ($rincian as $d)
+                <tr>
+                    <td>{{ $d->tanggal_verifikasi ?? $d->tanggal_donasi }}</td>
+                    <td>{{ $d->donatur?->nama ?? '-' }}</td>
+                    <td>{{ $d->kampanye?->judul_tampil ?? '-' }}</td>
+                    <td>{{ $d->metode_nama }}</td>
+                    <td class="num">Rp {{ number_format($d->nominal, 0, ',', '.') }}</td>
+                </tr>
+            @empty
+                <tr>
+                    <td colspan="5" style="text-align: center; color: #64748b;">{{ __('Belum ada donasi terverifikasi.') }}</td>
+                </tr>
+            @endforelse
+        </tbody>
+    </table>
+
     <div class="footer">GalangKita &middot; {{ __('Portal penggalangan dana sosial') }}</div>
 </body>
 </html>

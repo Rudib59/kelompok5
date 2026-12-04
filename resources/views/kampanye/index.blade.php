@@ -8,7 +8,8 @@
         <p class="mt-1 text-slate-600">{{ __('Temukan kampanye yang ingin kamu dukung.') }}</p>
     </div>
     @can('kelola-kampanye')
-        <button type="button" id="btn-tambah" class="rounded-xl bg-teal-700 px-5 py-2.5 text-sm font-bold text-white shadow-sm hover:bg-teal-800">{{ __('+ Tambah kampanye') }}</button>
+        <button type="button" id="btn-tambah" class="hidden"></button>
+        <a href="{{ route('admin.kampanye.create') }}" class="rounded-xl bg-teal-700 px-5 py-2.5 text-sm font-bold text-white shadow-sm hover:bg-teal-800">{{ __('+ Tambah kampanye') }}</a>
     @endcan
 </div>
 

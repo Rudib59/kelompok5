@@ -72,6 +72,8 @@ class UserController extends Controller
 
     private function rolesBoleh(User $aktor): array
     {
-        return $aktor->hasRole('super_admin') ? self::URUTAN_ROLE : self::ROLE_ADMIN_BIASA;
+        return $aktor->hasRole('super_admin')
+            ? array_values(array_diff(self::URUTAN_ROLE, ['super_admin']))
+            : self::ROLE_ADMIN_BIASA;
     }
 }

@@ -70,26 +70,49 @@
 
                     <td class="p-4 text-right">
                         @if ($k->status === 'menunggu')
-                            <div class="flex items-center justify-end gap-2">
-                                <form method="POST"
-                                      action="{{ route('admin.kampanye.setujui', $k) }}"
-                                      onsubmit="return confirm(@js(__('Yakin ingin menyetujui kampanye ini?')))">
-                                    @csrf
-                                    @method('PATCH')
+                            <div class="flex items-center justify-end gap-2" x-data="{ modalAksi: null }">
+                                <button type="button" @click="modalAksi = 'setujui'"
+                                        class="rounded-lg bg-green-600 px-4 py-2 text-xs font-bold text-white transition hover:bg-green-700">{{ __('Setujui') }}</button>
 
-                                    <button type="submit"
-                                            class="rounded-lg bg-green-600 px-4 py-2 text-xs font-bold text-white transition hover:bg-green-700">{{ __('Setujui') }}</button>
-                                </form>
+                                <button type="button" @click="modalAksi = 'tolak'"
+                                        class="rounded-lg bg-red-600 px-4 py-2 text-xs font-bold text-white transition hover:bg-red-700">{{ __('Tolak') }}</button>
 
-                                <form method="POST"
-                                      action="{{ route('admin.kampanye.tolak', $k) }}"
-                                      onsubmit="return confirm(@js(__('Yakin ingin menolak kampanye ini?')))">
-                                    @csrf
-                                    @method('PATCH')
+                                <template x-teleport="body">
+                                    <div x-show="modalAksi !== null" x-cloak x-transition.opacity
+                                         class="fixed inset-0 z-50 grid place-items-center bg-slate-900/60 p-4"
+                                         @keydown.escape.window="modalAksi = null">
+                                        <div @click.outside="modalAksi = null"
+                                             class="w-full max-w-sm rounded-2xl bg-white p-6 text-left shadow-xl">
+                                            <h3 class="text-lg font-extrabold text-slate-900"
+                                                x-text="modalAksi === 'setujui' ? '{{ __('Setujui Kampanye') }}' : '{{ __('Tolak Kampanye') }}'"></h3>
+                                            <p class="mt-2 text-sm text-slate-600"
+                                               x-text="modalAksi === 'setujui' ? '{{ __('Yakin ingin menyetujui kampanye ini?') }}' : '{{ __('Yakin ingin menolak kampanye ini?') }}'"></p>
 
-                                    <button type="submit"
-                                            class="rounded-lg bg-red-600 px-4 py-2 text-xs font-bold text-white transition hover:bg-red-700">{{ __('Tolak') }}</button>
-                                </form>
+                                            <div class="mt-5 flex justify-end gap-2">
+                                                <button type="button" @click="modalAksi = null"
+                                                        class="rounded-xl border border-slate-200 px-4 py-2 text-sm font-bold text-slate-600 hover:bg-slate-50">
+                                                    {{ __('Batal') }}
+                                                </button>
+
+                                                <form x-show="modalAksi === 'setujui'" method="POST" action="{{ route('admin.kampanye.setujui', $k) }}">
+                                                    @csrf
+                                                    @method('PATCH')
+                                                    <button type="submit" class="rounded-xl bg-teal-700 px-4 py-2 text-sm font-bold text-white hover:bg-teal-800">
+                                                        {{ __('Ya, Setujui') }}
+                                                    </button>
+                                                </form>
+
+                                                <form x-show="modalAksi === 'tolak'" method="POST" action="{{ route('admin.kampanye.tolak', $k) }}">
+                                                    @csrf
+                                                    @method('PATCH')
+                                                    <button type="submit" class="rounded-xl bg-rose-600 px-4 py-2 text-sm font-bold text-white hover:bg-rose-700">
+                                                        {{ __('Ya, Tolak') }}
+                                                    </button>
+                                                </form>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </template>
                             </div>
 
                         @elseif ($k->status === 'disetujui')

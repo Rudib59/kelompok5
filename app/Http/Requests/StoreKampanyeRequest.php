@@ -26,6 +26,7 @@ class StoreKampanyeRequest extends FormRequest
             'sumber_url'     => ['nullable', 'url', 'max:500'],
             'sumber_tanggal' => ['nullable', 'date'],
             'tahun_mulai'    => ['required', 'integer', 'between:2000,' . date('Y')],
+            'batas_akhir'    => ['nullable', 'date'],
             'target_dana'    => ['required', 'regex:/^[0-9]+$/', 'integer', 'gt:0', 'between:' . config('galangkita.nominal.target_min') . ',' . config('galangkita.nominal.target_maks')],
             'gambar'         => ['nullable', 'image', 'mimes:jpg,jpeg,png,webp', 'max:3072'],
         ];
