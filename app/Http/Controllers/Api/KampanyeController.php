@@ -13,6 +13,7 @@ class KampanyeController extends Controller
     public function index(Request $request)
     {
         $kampanyes = Kampanye::with('kategori')->withCount(['donasis as jumlah_donasi' => fn ($q) => $q->whereNotNull('tanggal_verifikasi')])
+            ->where('status', 'disetujui')
             ->withSum(['donasis as terkumpul' => fn ($q) => $q->whereNotNull('tanggal_verifikasi')], 'nominal')
             ->when($request->cari, fn ($q, $c) => $q->where(
                 fn ($q) => $q->where('judul', 'like', "%{$c}%")->orWhere('judul_en', 'like', "%{$c}%")

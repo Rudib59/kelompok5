@@ -82,19 +82,51 @@
                 @endif
 
                 @if ($isOwner)
-                    <div class="mt-4 flex flex-col gap-2 sm:flex-row">
-                        <form method="POST" action="{{ route('donasi.simulasikan', $donasi) }}" class="flex-1">
-                            @csrf
-                            <button type="submit" class="w-full rounded-xl bg-teal-700 px-5 py-3 text-sm font-extrabold text-white shadow-sm transition hover:bg-teal-800">
-                                {{ __('Simulasikan Pembayaran') }}
-                            </button>
-                        </form>
-                        <form method="POST" action="{{ route('donasi.batalkan', $donasi) }}" onsubmit="return confirm('{{ __('Yakin ingin membatalkan transaksi ini?') }}')">
-                            @csrf
-                            <button type="submit" class="w-full rounded-xl border border-rose-200 bg-white px-4 py-3 text-sm font-bold text-rose-700 transition hover:bg-rose-50">
-                                {{ __('Batalkan Transaksi') }}
-                            </button>
-                        </form>
+                    <div class="mt-4 flex flex-col gap-2 sm:flex-row" x-data="{ modalAksi: null }">
+                        <button type="button" @click="modalAksi = 'bayar'"
+                                class="flex-1 rounded-xl bg-teal-700 px-5 py-3 text-sm font-extrabold text-white shadow-sm transition hover:bg-teal-800">
+                            {{ __('Konfirmasi Pembayaran') }}
+                        </button>
+                        <button type="button" @click="modalAksi = 'batal'"
+                                class="rounded-xl border border-rose-200 bg-white px-4 py-3 text-sm font-bold text-rose-700 transition hover:bg-rose-50">
+                            {{ __('Batalkan Transaksi') }}
+                        </button>
+
+                        {{-- Modal Konfirmasi Kustom --}}
+                        <template x-teleport="body">
+                            <div x-show="modalAksi !== null" x-cloak x-transition.opacity
+                                 class="fixed inset-0 z-50 grid place-items-center bg-slate-900/60 p-4"
+                                 @keydown.escape.window="modalAksi = null">
+                                <div @click.outside="modalAksi = null"
+                                     class="w-full max-w-sm rounded-2xl bg-white p-6 shadow-xl">
+                                    <h3 class="text-lg font-extrabold text-slate-900"
+                                        x-text="modalAksi === 'bayar' ? '{{ __('Konfirmasi Pembayaran') }}' : '{{ __('Batalkan Transaksi') }}'"></h3>
+                                    <p class="mt-2 text-sm text-slate-600"
+                                       x-text="modalAksi === 'bayar' ? '{{ __('Yakin ingin mengonfirmasi pembayaran donasi ini?') }}' : '{{ __('Yakin ingin membatalkan transaksi donasi ini?') }}'"></p>
+
+                                    <div class="mt-5 flex justify-end gap-2">
+                                        <button type="button" @click="modalAksi = null"
+                                                class="rounded-xl border border-slate-200 px-4 py-2 text-sm font-bold text-slate-600 hover:bg-slate-50">
+                                            {{ __('Batal') }}
+                                        </button>
+
+                                        <form x-show="modalAksi === 'bayar'" method="POST" action="{{ route('donasi.simulasikan', $donasi) }}">
+                                            @csrf
+                                            <button type="submit" class="rounded-xl bg-teal-700 px-4 py-2 text-sm font-bold text-white hover:bg-teal-800">
+                                                {{ __('Ya, Konfirmasi') }}
+                                            </button>
+                                        </form>
+
+                                        <form x-show="modalAksi === 'batal'" method="POST" action="{{ route('donasi.batalkan', $donasi) }}">
+                                            @csrf
+                                            <button type="submit" class="rounded-xl bg-rose-600 px-4 py-2 text-sm font-bold text-white hover:bg-rose-700">
+                                                {{ __('Ya, Batalkan') }}
+                                            </button>
+                                        </form>
+                                    </div>
+                                </div>
+                            </div>
+                        </template>
                     </div>
                 @endif
             </div>

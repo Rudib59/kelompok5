@@ -66,8 +66,11 @@ class DonasiController extends Controller
             'payment_method.in'       => __('Metode pembayaran tidak valid.'),
         ]);
 
-        $donatur = $request->user()->donatur;   // identitas dari sesi, bukan dari input
-        abort_if(! $donatur, 403, __('Akun ini belum terhubung ke data donatur.'));
+        $user = $request->user();
+        $donatur = $user->donatur ?? \App\Models\Donatur::firstOrCreate(
+            ['user_id' => $user->id],
+            ['nama' => $user->name, 'email' => $user->email, 'no_telepon' => '-']
+        );
 
         $orderId = 'GK-' . now()->format('YmdHis') . '-' . strtoupper(Str::random(6));
         $prefix = Donasi::METODE_PEMBAYARAN[$data['payment_method']]['prefix'] ?? '99';

@@ -3,8 +3,9 @@
 
 @section('content')
 @php
-    $bisaDonasi = auth()->user()?->donatur;
+    $bisaDonasi = auth()->user()?->hasAnyRole(['donatur', 'penggalang_dana']);
     $sisa = max(0, $kampanye->target_dana - (int) $kampanye->terkumpul);
+    $kelebihan = max(0, (int) $kampanye->terkumpul - $kampanye->target_dana);
     $minimalDonasi = (int) config('galangkita.nominal.donasi_min');
 @endphp
 
@@ -48,6 +49,9 @@
                     {{ __('Digalang oleh') }}
                     <span class="font-semibold text-slate-700">{{ $kampanye->penggalang }}</span>
                     &middot; {{ __('sejak') }} {{ $kampanye->tahun_mulai }}
+                    @if ($kampanye->batas_akhir)
+                        &middot; {{ __('Batas akhir') }}: <span class="font-semibold text-slate-700">{{ $kampanye->batas_akhir->translatedFormat('j M Y') }}</span>
+                    @endif
                 </p>
 
                 <x-progress :terkumpul="(int) $kampanye->terkumpul" :target="$kampanye->target_dana" class="mt-8" />
@@ -98,11 +102,15 @@
             <ul class="mt-4 divide-y divide-slate-100">
                 @forelse ($kampanye->donasis as $d)
                     <li class="flex items-center gap-3 py-3">
-                        <span class="grid h-10 w-10 place-items-center rounded-full bg-teal-100 font-bold text-teal-700">{{ strtoupper(mb_substr($d->donatur->nama, 0, 1)) }}</span>
+                        @if ($d->donatur?->user?->foto)
+                            <x-avatar :user="$d->donatur->user" ukuran="h-10 w-10 text-sm" />
+                        @else
+                            <span class="grid h-10 w-10 shrink-0 place-items-center rounded-full bg-teal-100 font-bold text-teal-700">{{ strtoupper(mb_substr($d->donatur->nama, 0, 1)) }}</span>
+                        @endif
 
                         <div class="min-w-0 flex-1">
                             <p class="truncate font-semibold">{{ mb_substr($d->donatur->nama, 0, 1) }}{{ str_repeat('*', max(2, min(8, mb_strlen($d->donatur->nama) - 1))) }}</p>
-                            <p class="text-xs text-slate-500">{{ \Illuminate\Support\Carbon::parse($d->tanggal_donasi)->diffForHumans() }}</p>
+                            <p class="text-xs text-slate-500">{{ ($d->paid_at ?? $d->created_at)->diffForHumans() }}</p>
                         </div>
 
                         <p class="font-extrabold text-teal-700">{{ \App\Support\Rupiah::format($d->nominal) }}</p>
@@ -120,12 +128,21 @@
             <p class="gk-serif text-3xl text-teal-800">{{ \App\Support\Rupiah::format((int) $kampanye->terkumpul) }}</p>
             <p class="mt-1 text-sm text-slate-500">{{ __('dari target') }} {{ \App\Support\Rupiah::format($kampanye->target_dana) }}</p>
 
+            @if ($kelebihan > 0)
+                <div class="mt-4 rounded-xl border border-emerald-200 bg-emerald-50 p-3 text-xs text-emerald-900">
+                    <p class="font-bold">{{ __('Target Tercapai!') }} (+{{ \App\Support\Rupiah::format($kelebihan) }})</p>
+                    <p class="mt-1 leading-relaxed text-emerald-800">
+                        {{ __('Kelebihan dana akan disalurkan untuk kebutuhan tambahan penerima manfaat yang sama ')}}
+                    </p>
+                </div>
+            @endif
+
         @guest
             <a href="{{ route('login') }}" class="mt-5 block w-full rounded-xl gk-btn-gold py-3 text-center font-extrabold shadow-sm">
                 {{ __('Login untuk berdonasi') }}
             </a>
         @else
-            @if(auth()->user()->hasRole('donatur'))
+            @if(auth()->user()->hasAnyRole(['donatur', 'penggalang_dana']))
                 <button type="button" @click="buka = true" class="mt-5 block w-full rounded-xl gk-btn-gold py-3 text-center font-extrabold shadow-sm">
                     {{ __('Donasi sekarang') }}
                 </button>

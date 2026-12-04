@@ -23,5 +23,5 @@ return [
         'target_maks' => 10000000000,
     ],
 
-    'kontak_email' => env('CONTACT_EMAIL', env('MAIL_FROM_ADDRESS', 'halo@galangkita.test')),
+    'kontak_email' => env('CONTACT_EMAIL', env('MAIL_FROM_ADDRESS', 'alirudi@gmail.com')),
 ];

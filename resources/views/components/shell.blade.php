@@ -401,16 +401,7 @@
             @endif
         </main>
 
-        <footer class="mt-12 bg-teal-950 text-teal-100/70">
-            <div class="mx-auto flex max-w-6xl flex-col items-center justify-between gap-3 px-4 py-8 text-sm sm:flex-row sm:px-6">
-                <p>
-                    <span class="gk-serif text-lg text-orange-300">GalangKita</span>
-                    &middot; {{ __('Portal penggalangan dana sosial') }}
-                </p>
-
-                <p>&copy; {{ date('Y') }} GalangKita</p>
-            </div>
-        </footer>
+        @include('partials.footer')
 
     </div>
 </div>
@@ -510,16 +501,7 @@
     @endif
 </main>
 
-<footer class="mt-12 bg-teal-950 text-teal-100/70">
-    <div class="mx-auto flex max-w-6xl flex-col items-center justify-between gap-3 px-4 py-8 text-sm sm:flex-row sm:px-6">
-        <p>
-            <span class="gk-serif text-lg text-orange-300">GalangKita</span>
-            &middot; {{ __('Portal penggalangan dana sosial') }}
-        </p>
-
-        <p>&copy; {{ date('Y') }} GalangKita</p>
-    </div>
-</footer>
+@include('partials.footer')
 
 @endauth
 

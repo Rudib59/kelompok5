@@ -11,23 +11,34 @@ class LaporanController extends Controller
     {
         return Donasi::join('kampanyes', 'kampanyes.id', '=', 'donasis.kampanye_id')
             ->whereNotNull('donasis.tanggal_verifikasi')
-            ->selectRaw('kampanyes.judul, kampanyes.judul_en, COUNT(donasis.id) as jumlah, SUM(donasis.nominal) as total')
-            ->groupBy('kampanyes.id', 'kampanyes.judul', 'kampanyes.judul_en')
+            ->selectRaw('kampanyes.id, kampanyes.judul, kampanyes.judul_en, kampanyes.target_dana, COUNT(donasis.id) as jumlah, SUM(donasis.nominal) as total')
+            ->groupBy('kampanyes.id', 'kampanyes.judul', 'kampanyes.judul_en', 'kampanyes.target_dana')
             ->orderByDesc('total')
+            ->get();
+    }
+
+    private function getRincian()
+    {
+        return Donasi::with(['donatur', 'kampanye'])
+            ->whereNotNull('tanggal_verifikasi')
+            ->latest('tanggal_verifikasi')
+            ->latest('id')
             ->get();
     }
 
     public function index()
     {
         $rekap = $this->getRekap();
+        $rincianPerKampanye = $this->getRincian()->groupBy('kampanye_id');
 
-        return view('laporan.index', compact('rekap'));
+        return view('laporan.index', compact('rekap', 'rincianPerKampanye'));
     }
 
     public function exportPdf()
     {
         $rekap = $this->getRekap();
-        $pdf = Pdf::loadView('laporan.pdf', compact('rekap'))
+        $rincian = $this->getRincian();
+        $pdf = Pdf::loadView('laporan.pdf', compact('rekap', 'rincian'))
             ->setPaper('a4', 'portrait');
 
         return $pdf->stream('laporan-penggalangan-dana-' . now()->format('Y-m-d') . '.pdf');

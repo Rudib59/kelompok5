@@ -91,7 +91,7 @@
                 @enderror
             </div>
 
-            <div class="grid gap-5 sm:grid-cols-2">
+            <div class="grid gap-5 sm:grid-cols-3">
                 <div>
                     <label for="tahun_mulai" class="mb-2 block text-sm font-bold text-stone-700">{{ __('Tahun Mulai') }}<span class="text-red-500">*</span>
                     </label>
@@ -100,6 +100,16 @@
                            value="{{ old('tahun_mulai', $kampanye->tahun_mulai ?? date('Y')) }}"
                            class="w-full rounded-xl border border-stone-300 px-4 py-3 text-sm focus:border-teal-600 focus:outline-none focus:ring-2 focus:ring-teal-100">
                     @error('tahun_mulai')
+                        <p class="mt-1 text-sm text-red-600">{{ $message }}</p>
+                    @enderror
+                </div>
+
+                <div>
+                    <label for="batas_akhir" class="mb-2 block text-sm font-bold text-stone-700">{{ __('Batas Akhir Kampanye') }}</label>
+                    <input id="batas_akhir" name="batas_akhir" type="date"
+                           value="{{ old('batas_akhir', $kampanye->batas_akhir?->format('Y-m-d')) }}"
+                           class="w-full rounded-xl border border-stone-300 px-4 py-3 text-sm focus:border-teal-600 focus:outline-none focus:ring-2 focus:ring-teal-100">
+                    @error('batas_akhir')
                         <p class="mt-1 text-sm text-red-600">{{ $message }}</p>
                     @enderror
                 </div>
